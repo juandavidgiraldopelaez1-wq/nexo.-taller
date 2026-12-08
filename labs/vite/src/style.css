@@ -111,13 +111,32 @@ button:focus-visible {
   color: #c9ee85;
 }
 
-.buscador input {
+.buscador input,
+.buscador select {
   padding: 12px 16px;
   border: 1px solid #415755;
   border-radius: 6px;
   background: #172c2e;
   color: #eef5ec;
   font: inherit;
+}
+
+/* Paso 5: resumen del equipo y requisitos de la misión */
+.panel {
+  margin-top: 32px;
+  padding: 20px 24px;
+  border-radius: 12px;
+  background: #172c2e;
+}
+
+.panel p {
+  margin: 4px 0;
+}
+
+.requisitos {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

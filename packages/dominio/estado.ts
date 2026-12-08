@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Heroe } from "./tipos";
+import type { Heroe, Mision } from "./tipos";
 
 // Un solo estado para la carga: TypeScript obliga a revisar "estado" antes de leer datos o error.
 export type EstadoCarga<T> =
@@ -44,4 +44,27 @@ export function validarCatalogo(datos: unknown): Heroe[] {
     throw new Error(`Catálogo inválido: ${problema.path.join(".")} → ${problema.message}`);
   }
   return resultado.data.heroes;
+}
+
+// Esquema de una misión: presupuesto, objetivo de potencia y roles que pide.
+export const esquemaMision = z.object({
+  id: z.number().int().positive(),
+  nombre: z.string().min(1),
+  presupuesto: z.number().nonnegative(),
+  objetivo: z.number().nonnegative(),
+  rolesRequeridos: z.array(z.string()),
+});
+
+export const esquemaMisiones = z.object({
+  misiones: z.array(esquemaMision),
+});
+
+// Igual que validarCatalogo, pero para la lista de misiones del mismo JSON.
+export function validarMisiones(datos: unknown): Mision[] {
+  const resultado = esquemaMisiones.safeParse(datos);
+  if (!resultado.success) {
+    const problema = resultado.error.issues[0];
+    throw new Error(`Misiones inválidas: ${problema.path.join(".")} → ${problema.message}`);
+  }
+  return resultado.data.misiones;
 }

@@ -5,9 +5,10 @@ type Props = {
   heroe: Heroe;
   onReclutar: (heroe: Heroe) => void;
   seleccionada?: boolean;
+  bloqueada?: boolean;
 };
 
-export function TarjetaHeroe({ heroe, onReclutar, seleccionada = false }: Props) {
+export function TarjetaHeroe({ heroe, onReclutar, seleccionada = false, bloqueada = false }: Props) {
   const { nombre, rol, coste, arte } = heroe;
 
   return (
@@ -33,8 +34,8 @@ export function TarjetaHeroe({ heroe, onReclutar, seleccionada = false }: Props)
             <li key={clave}>{etiqueta} {heroe[clave]}</li>
           ))}
         </ul>
-        <button type="button" aria-pressed={seleccionada} onClick={() => onReclutar(heroe)}>
-          {seleccionada ? "Elegido" : "Reclutar"}
+        <button type="button" aria-pressed={seleccionada} disabled={bloqueada} onClick={() => onReclutar(heroe)}>
+          {seleccionada ? "Retirar" : bloqueada ? "Equipo completo" : "Reclutar"}
         </button>
       </div>
     </article>

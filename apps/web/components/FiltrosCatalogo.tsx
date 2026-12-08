@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import type { Heroe } from "@dominio/tipos";
 import { filtrarHeroes } from "@dominio/filtrar";
 import { ROLES, actualizarConsulta, leerFiltros } from "@dominio/filtros";
-import { EnlaceHeroe } from "./EnlaceHeroe";
+import { TarjetaHeroe } from "./TarjetaHeroe";
 
 type Props = {
   heroes: Heroe[];
@@ -56,13 +56,11 @@ export function FiltrosCatalogo({ heroes }: Props) {
       {visibles.length === 0 ? (
         <p>No hay héroes con esos filtros.</p>
       ) : (
-        <ul className="indice-heroes">
+        <div className="catalogo-heroes">
           {visibles.map(heroe => (
-            <li key={heroe.id}>
-              <EnlaceHeroe heroe={heroe} />
-            </li>
+            <TarjetaHeroe key={heroe.id} heroe={heroe} />
           ))}
-        </ul>
+        </div>
       )}
     </section>
   );

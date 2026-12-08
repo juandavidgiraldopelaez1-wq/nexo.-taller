@@ -14,9 +14,8 @@ export default async function Catalogo() {
       <p className="kicker">Arsenal de héroes</p>
       <h1>Catálogo</h1>
       <FiltrosCatalogo heroes={heroes} />
-      <Pendiente pasos={[17, 25]} titulo="Tarjetas de héroe">
-        Cambia los enlaces por {"<TarjetaHeroe heroe={heroe} />"} (paso 17) y usa la caché del paso 25 para no
-        repetir peticiones.
+      <Pendiente pasos={[25]} titulo="Caché del catálogo">
+        Usa la caché del paso 25 para no repetir peticiones del catálogo.
       </Pendiente>
     </main>
   );

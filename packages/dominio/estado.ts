@@ -18,9 +18,11 @@ export const esquemaHeroe = z.object({
   fuerza: z.number(),
   inteligencia: z.number(),
   velocidad: z.number(),
+  poder: z.string().optional(),
   arte: z
     .object({
       retrato: z.string(),
+      cuerpoCompleto: z.string().optional(),
       columna: z.number(),
       fila: z.number(),
       columnas: z.number(),

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { validarCatalogo, type EstadoCarga } from "../../../packages/dominio/estado";
+import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { catalogoInvalido } from "./fixtures/catalogoInvalido";
 
@@ -10,6 +11,7 @@ export function App() {
   const [carga, setCarga] = useState<EstadoCarga<Heroe[]>>({ estado: "cargando" });
   const [intento, setIntento] = useState(0);
   const [elegido, setElegido] = useState<Heroe | null>(null);
+  const [busqueda, setBusqueda] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -32,6 +34,8 @@ export function App() {
     return () => controller.abort();
   }, [intento]);
 
+  const visibles = carga.estado === "listo" ? filtrarHeroes(carga.datos, busqueda) : [];
+
   return <main>
     <header><p>RETO 04 / MI LABORATORIO</p><h1>NEXO</h1><p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p></header>
 
@@ -43,12 +47,16 @@ export function App() {
     </div>}
 
     {carga.estado === "listo" && <>
-      <h2>{carga.datos.length} héroes disponibles</h2>
+      <label className="buscador">
+        Buscar héroe
+        <input type="search" value={busqueda} placeholder="Ej: Bruma" onChange={evento => setBusqueda(evento.target.value)} />
+      </label>
+      <h2>{visibles.length} de {carga.datos.length} héroes disponibles</h2>
       <p aria-live="polite" className="elegido">
         {elegido ? <>Héroe seleccionado: <strong>{elegido.nombre}</strong></> : "Aún no has elegido un héroe"}
       </p>
       <div className="catalogo">
-        {carga.datos.map(heroe => (
+        {visibles.map(heroe => (
           <TarjetaHeroe
             key={heroe.id}
             heroe={heroe}
@@ -57,6 +65,7 @@ export function App() {
           />
         ))}
       </div>
+      {visibles.length === 0 && <p>No hay héroes con ese nombre.</p>}
     </>}
   </main>;
 }

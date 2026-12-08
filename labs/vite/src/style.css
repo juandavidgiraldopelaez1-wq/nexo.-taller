@@ -146,6 +146,11 @@ button:disabled {
   margin: 12px 0 0;
 }
 
+/* Paso 9: botón para montar y desmontar el catálogo */
+.alternar {
+  margin-top: 32px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   article {
     transition: none;

@@ -102,6 +102,24 @@ button:focus-visible {
   color: #c9ee85;
 }
 
+/* Paso 4: buscador por nombre */
+.buscador {
+  display: grid;
+  gap: 8px;
+  margin-top: 32px;
+  max-width: 360px;
+  color: #c9ee85;
+}
+
+.buscador input {
+  padding: 12px 16px;
+  border: 1px solid #415755;
+  border-radius: 6px;
+  background: #172c2e;
+  color: #eef5ec;
+  font: inherit;
+}
+
 @media (prefers-reduced-motion: reduce) {
   article {
     transition: none;

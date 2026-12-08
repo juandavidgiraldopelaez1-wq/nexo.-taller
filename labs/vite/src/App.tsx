@@ -5,6 +5,7 @@ import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { evaluarMision, resumirEquipo } from "../../../packages/dominio/resumir";
 import { MAXIMO_INTEGRANTES, reclutar, retirar, sumarCreditos } from "../../../packages/dominio/reclutar";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
+import { cargarTodasLasPaginas } from "../../../packages/dominio/cargar";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 
 const API = import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
@@ -25,10 +26,11 @@ export function App() {
     // Import dinámico: el fixture solo se descarga cuando se pide con ?fixture=invalido.
     const pedirDatos = usarFixture
       ? import("./fixtures/catalogoInvalido").then(modulo => modulo.catalogoInvalido)
-      : fetch(API + "/catalogo", { signal: controller.signal }).then(r => {
-          if (!r.ok) throw new Error("No pudimos cargar los héroes");
-          return r.json();
-        });
+      : // Héroes y misiones se piden al mismo tiempo; si una falla, falla todo y se muestra el error.
+        Promise.all([
+          cargarTodasLasPaginas<unknown>(API + "/heroes", controller.signal),
+          cargarTodasLasPaginas<unknown>(API + "/misiones", controller.signal),
+        ]).then(([heroes, misiones]) => ({ heroes, misiones }));
 
     pedirDatos
       .then(datos => {

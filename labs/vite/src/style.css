@@ -151,6 +151,11 @@ button:disabled {
   margin-top: 32px;
 }
 
+/* Paso 10: vaciar el equipo */
+.vaciar {
+  margin-top: 16px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   article {
     transition: none;

@@ -9,6 +9,7 @@ import { useCatalogo } from "./useCatalogo";
 import { useEquipo } from "./EquipoContext";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { NombreEquipo } from "./NombreEquipo";
+import { EstadoCatalogo } from "./EstadoCatalogo";
 
 type Props = {
   url: string;
@@ -43,13 +44,17 @@ export function Catalogo({ url, misionId, onCambiarMision }: Props) {
   const etiqueta = etiquetaMision(mision);
   const objetivo = mision?.objetivo;
 
-  if (carga.estado === "cargando") return <p role="status">Buscando héroes…</p>;
-
-  if (carga.estado === "error") {
-    return <div role="alert">
-      <p>{carga.mensaje}</p>
-      <button onClick={reintentar}>Reintentar</button>
-    </div>;
+  // Carga y error usan el componente reutilizable EstadoCatalogo.
+  if (carga.estado !== "listo") {
+    return (
+      <EstadoCatalogo
+        estado={carga.estado}
+        heroes={[]}
+        error={carga.estado === "error" ? carga.mensaje : undefined}
+        onReintentar={reintentar}
+        onSeleccionar={() => {}}
+      />
+    );
   }
 
   return <>

@@ -1,0 +1,343 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import type { Heroe, Mision } from "@dominio/tipos";
+import { buscarHeroe } from "@dominio/resumir";
+import type { EstadoCarga } from "@dominio/estado";
+import { useSesion } from "../context/sesion";
+import { useEquipo } from "../context/equipo";
+import { ErrorApi } from "../lib/http";
+import {
+  actualizarEquipo,
+  eliminarEquipo,
+  listarEquipos,
+  obtenerEquipo,
+  reemplazarEquipo,
+  type Equipo,
+} from "../lib/equipos";
+import {
+  actualizarAsignacion,
+  crearAsignacion,
+  eliminarAsignacion,
+  listarAsignaciones,
+  obtenerAsignacion,
+  reemplazarAsignacion,
+  type Asignacion,
+} from "../lib/asignaciones";
+
+type Props = {
+  heroes: Heroe[];
+  misiones: Mision[];
+};
+
+type Datos = { equipos: Equipo[]; asignaciones: Asignacion[] };
+type Aviso = { tipo: "exito" | "error"; texto: string } | null;
+
+// Mis equipos: lee, edita y elimina equipos y asignaciones guardados en la API.
+// Después de cada cambio vuelve a consultar la API, porque el servidor recalcula coste, potencia y roles.
+export function GestionEquipos({ heroes, misiones }: Props) {
+  const { sesion, limpiarSesion } = useSesion();
+  const { ids: formacionActual } = useEquipo();
+  const [carga, setCarga] = useState<EstadoCarga<Datos>>({ estado: "cargando" });
+  const [aviso, setAviso] = useState<Aviso>(null);
+  const [editando, setEditando] = useState<number | null>(null);
+  const [nuevoNombre, setNuevoNombre] = useState("");
+  const [porEliminar, setPorEliminar] = useState<Equipo | null>(null);
+  const [detalle, setDetalle] = useState<string>("");
+  const [misionElegida, setMisionElegida] = useState<Record<number, number>>({});
+  const token = sesion?.token;
+
+  const nombreMision = (id: number) => misiones.find(m => m.id === id)?.nombre ?? `Misión ${id}`;
+  const nombresIntegrantes = (equipo: Equipo) =>
+    equipo.integrantes.map(id => buscarHeroe(heroes, id)?.nombre ?? `Héroe ${id}`).join(", ");
+
+  const recargar = useCallback(async () => {
+    if (!token) return;
+    try {
+      const [equipos, asignaciones] = await Promise.all([listarEquipos(token), listarAsignaciones(token)]);
+      setCarga({ estado: "listo", datos: { equipos, asignaciones } });
+    } catch (error) {
+      if (error instanceof ErrorApi && error.status === 401) limpiarSesion();
+      setCarga({ estado: "error", mensaje: error instanceof Error ? error.message : "No se pudo cargar" });
+    }
+  }, [token, limpiarSesion]);
+
+  useEffect(() => {
+    // Carga inicial al tener sesión (las llamadas a setState ocurren después del await).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void recargar();
+  }, [recargar]);
+
+  // Ejecuta una operación, muestra el resultado y vuelve a consultar la lista.
+  const operar = async (accion: () => Promise<string>, mensajes409?: string) => {
+    if (!token) return;
+    setAviso(null);
+    try {
+      const texto = await accion();
+      setAviso({ tipo: "exito", texto });
+      await recargar();
+    } catch (error) {
+      if (error instanceof ErrorApi && error.status === 401) {
+        limpiarSesion();
+        setAviso({ tipo: "error", texto: "Tu sesión venció. Ingresa de nuevo." });
+      } else if (error instanceof ErrorApi && error.status === 409 && mensajes409) {
+        setAviso({ tipo: "error", texto: mensajes409 });
+      } else if (error instanceof ErrorApi && error.status === 404) {
+        setAviso({ tipo: "error", texto: "No encontrado: el recurso ya no existe o no es tuyo." });
+      } else {
+        setAviso({ tipo: "error", texto: error instanceof Error ? error.message : "Ocurrió un error" });
+      }
+    }
+  };
+
+  if (!sesion || !token) {
+    return (
+      <p>
+        <Link href="/ingresar">Ingresa</Link> para ver y editar tus equipos.
+      </p>
+    );
+  }
+
+  if (carga.estado === "cargando") return <p role="status">Cargando tus equipos…</p>;
+  if (carga.estado === "error") {
+    return (
+      <div role="alert">
+        <p>No pudimos cargar tus equipos: {carga.mensaje}</p>
+        <button type="button" onClick={() => void recargar()}>
+          Reintentar
+        </button>
+      </div>
+    );
+  }
+
+  const { equipos, asignaciones } = carga.datos;
+
+  return (
+    <>
+      {aviso && <p role={aviso.tipo === "exito" ? "status" : "alert"}>{aviso.texto}</p>}
+      {detalle && (
+        <p className="detalle-consulta" aria-live="polite">
+          {detalle}
+        </p>
+      )}
+
+      <section aria-labelledby="titulo-equipos">
+        <h2 id="titulo-equipos">Equipos ({equipos.length})</h2>
+        {equipos.length === 0 ? (
+          <p>
+            Todavía no tienes equipos. <Link href="/">Elige una misión</Link> y guarda tu formación.
+          </p>
+        ) : (
+          <ul className="lista-equipos">
+            {equipos.map(equipo => (
+              <li key={equipo.id}>
+                <h3>{equipo.nombre}</h3>
+                <p>Integrantes: {nombresIntegrantes(equipo)}</p>
+                <p>
+                  Coste {equipo.coste} · Potencia {equipo.potencia} · Roles {equipo.roles?.join(", ")}
+                </p>
+
+                {editando === equipo.id ? (
+                  <form
+                    onSubmit={evento => {
+                      evento.preventDefault();
+                      void operar(async () => {
+                        const actualizado = await actualizarEquipo(token, equipo.id, { nombre: nuevoNombre.trim() });
+                        setEditando(null);
+                        return `Nombre actualizado: ${actualizado.nombre ?? nuevoNombre.trim()}`;
+                      });
+                    }}
+                  >
+                    <label>
+                      Nombre del equipo
+                      <input value={nuevoNombre} maxLength={60} onChange={evento => setNuevoNombre(evento.target.value)} />
+                    </label>
+                    <button type="submit">Guardar cambios</button>
+                    <button type="button" onClick={() => setEditando(null)}>
+                      Cancelar
+                    </button>
+                  </form>
+                ) : (
+                  <div className="acciones">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditando(equipo.id);
+                        setNuevoNombre(equipo.nombre);
+                      }}
+                    >
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void operar(async () => {
+                          const leido = await obtenerEquipo(token, equipo.id);
+                          setDetalle(
+                            `Equipo n.º ${leido.id}: ${leido.nombre}, ${leido.integrantes.length} integrantes, coste ${leido.coste}, potencia ${leido.potencia}.`,
+                          );
+                          return "Equipo consultado en la API.";
+                        })
+                      }
+                    >
+                      Consultar
+                    </button>
+                    <button
+                      type="button"
+                      disabled={formacionActual.length < 2}
+                      title="Usa los héroes que tienes ahora en la formación"
+                      onClick={() =>
+                        void operar(async () => {
+                          await reemplazarEquipo(token, equipo.id, { nombre: equipo.nombre, integrantes: formacionActual });
+                          return `Integrantes reemplazados con tu formación actual (${formacionActual.length} héroes).`;
+                        })
+                      }
+                    >
+                      Reemplazar integrantes
+                    </button>
+                    <button type="button" onClick={() => setPorEliminar(equipo)}>
+                      Eliminar
+                    </button>
+                  </div>
+                )}
+
+                <div className="asignar">
+                  <label>
+                    Misión
+                    <select
+                      value={misionElegida[equipo.id] ?? misiones[0]?.id ?? ""}
+                      onChange={evento =>
+                        setMisionElegida({ ...misionElegida, [equipo.id]: Number(evento.target.value) })
+                      }
+                    >
+                      {misiones.map(m => (
+                        <option key={m.id} value={m.id}>
+                          {m.nombre}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void operar(async () => {
+                        const misionId = misionElegida[equipo.id] ?? misiones[0].id;
+                        await crearAsignacion(token, { equipoId: equipo.id, misionId });
+                        return `Equipo asignado a ${nombreMision(misionId)}.`;
+                      }, "Ese equipo ya está asignado a esa misión.")
+                    }
+                  >
+                    Asignar
+                  </button>
+                </div>
+
+                {porEliminar?.id === equipo.id && (
+                  <div role="dialog" aria-labelledby={`confirmar-${equipo.id}`} className="confirmacion">
+                    <p id={`confirmar-${equipo.id}`}>¿Eliminar el equipo «{equipo.nombre}»? No se puede deshacer.</p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void operar(async () => {
+                          setPorEliminar(null);
+                          await eliminarEquipo(token, equipo.id);
+                          return "Equipo eliminado.";
+                        }, "Primero quita sus asignaciones: un equipo asignado no se puede eliminar.")
+                      }
+                    >
+                      Sí, eliminar
+                    </button>
+                    <button type="button" onClick={() => setPorEliminar(null)}>
+                      Cancelar
+                    </button>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="titulo-asignaciones">
+        <h2 id="titulo-asignaciones">Asignaciones ({asignaciones.length})</h2>
+        {asignaciones.length === 0 ? (
+          <p>Sin asignaciones. Usa «Asignar» en un equipo.</p>
+        ) : (
+          <ul className="lista-asignaciones">
+            {asignaciones.map(asignacion => {
+              const equipo = equipos.find(e => e.id === asignacion.equipoId);
+              const otraMision = misiones.find(m => m.id !== asignacion.misionId);
+              return (
+                <li key={asignacion.id}>
+                  <p>{`${equipo?.nombre ?? `Equipo ${asignacion.equipoId}`} → ${nombreMision(asignacion.misionId)}`}</p>
+                  <div className="acciones">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void operar(async () => {
+                          const leida = await obtenerAsignacion(token, asignacion.id);
+                          setDetalle(
+                            `Asignación n.º ${leida.id}: equipo ${leida.equipoId} en ${nombreMision(leida.misionId)}.`,
+                          );
+                          return "Asignación consultada en la API.";
+                        })
+                      }
+                    >
+                      Consultar
+                    </button>
+                    <label>
+                      Cambiar misión
+                      <select
+                        value={asignacion.misionId}
+                        onChange={evento =>
+                          void operar(async () => {
+                            const misionId = Number(evento.target.value);
+                            await actualizarAsignacion(token, asignacion.id, { misionId });
+                            return `Misión cambiada a ${nombreMision(misionId)}.`;
+                          }, "Ese equipo ya está asignado a esa misión.")
+                        }
+                      >
+                        {misiones.map(m => (
+                          <option key={m.id} value={m.id}>
+                            {m.nombre}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {otraMision && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void operar(async () => {
+                            await reemplazarAsignacion(token, asignacion.id, {
+                              equipoId: asignacion.equipoId,
+                              misionId: otraMision.id,
+                            });
+                            return `Asignación reemplazada: ahora va a ${otraMision.nombre}.`;
+                          }, "Ese equipo ya está asignado a esa misión.")
+                        }
+                      >
+                        Reemplazar por {otraMision.nombre}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void operar(async () => {
+                          await eliminarAsignacion(token, asignacion.id);
+                          return "Asignación eliminada.";
+                        })
+                      }
+                    >
+                      Quitar asignación
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    </>
+  );
+}

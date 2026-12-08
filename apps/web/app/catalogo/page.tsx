@@ -1,37 +1,21 @@
-import { connection } from "next/server";
-import { cargarTodasLasPaginas } from "@dominio/cargar";
-import type { Heroe } from "@dominio/tipos";
+import { validarCatalogo } from "@dominio/estado";
 import { API_NEXO } from "../../lib/config";
-import { EnlaceHeroe } from "../../components/EnlaceHeroe";
+import { cargarCatalogoServidor } from "../../lib/catalogoServidor";
 import { FiltrosCatalogo } from "../../components/FiltrosCatalogo";
 import { Pendiente } from "../../components/Pendiente";
 
-// Catálogo completo. Componente de servidor: carga los datos y pasa los héroes a un
-// componente cliente que filtra.
+// Catálogo: SSR. El servidor pide el catálogo en cada visita (no-store), valida los datos
+// y manda el HTML con los 18 héroes. FiltrosCatalogo (cliente) solo filtra lo recibido.
 export default async function Catalogo() {
-  // Espera una visita real: los héroes se piden en cada solicitud, no al compilar.
-  await connection();
-  const heroes = await cargarTodasLasPaginas<Heroe>(`${API_NEXO}/heroes`);
+  const heroes = validarCatalogo(await cargarCatalogoServidor(API_NEXO));
 
   return (
     <main className="pagina">
       <p className="kicker">Arsenal de héroes</p>
       <h1>Catálogo</h1>
-      <FiltrosCatalogo />
-      <nav aria-label="Expedientes de héroes">
-        <h2>Expedientes ({heroes.length})</h2>
-        <ul className="indice-heroes">
-          {heroes.map(heroe => (
-            <li key={heroe.id}>
-              <EnlaceHeroe heroe={heroe} />
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <Pendiente pasos={[16, 17, 25]} titulo="Lista de héroes">
-        Carga los 18 héroes (cargarCatalogoServidor o recorriendo las páginas con obtenerHeroes) y
-        dibuja {"heroes.map((heroe) => <TarjetaHeroe key={heroe.id} heroe={heroe} />)"}. Usa la caché
-        del paso 25 para no repetir peticiones.
+      <FiltrosCatalogo heroes={heroes} />
+      <Pendiente pasos={[25]} titulo="Caché del catálogo">
+        Usa la caché del paso 25 para no repetir peticiones del catálogo.
       </Pendiente>
     </main>
   );

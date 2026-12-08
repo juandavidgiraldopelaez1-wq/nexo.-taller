@@ -1,6 +1,12 @@
 import React from "react";
 
-export type Props = { estado: "cargando" | "error" | "listo"; heroes: {id:number; nombre:string}[]; error?:string; onReintentar:()=>void; onSeleccionar:(id:number)=>void };
+export type Props = {
+  estado: "cargando" | "error" | "listo";
+  heroes: { id: number; nombre: string }[];
+  error?: string;
+  onReintentar: () => void;
+  onSeleccionar: (id: number) => void;
+};
 
 // Componente reutilizable para los 4 estados del catálogo: carga, error, vacío y lista.
 // Solo lee las props; nunca las modifica.
@@ -13,7 +19,9 @@ export function EstadoCatalogo(props: Props): React.ReactElement {
     return (
       <div role="alert">
         <p>{props.error ?? "No pudimos cargar los héroes."}</p>
-        <button type="button" onClick={props.onReintentar}>Reintentar</button>
+        <button type="button" onClick={props.onReintentar}>
+          Reintentar
+        </button>
       </div>
     );
   }
@@ -26,7 +34,9 @@ export function EstadoCatalogo(props: Props): React.ReactElement {
     <ul className="lista-heroes">
       {props.heroes.map(heroe => (
         <li key={heroe.id}>
-          <button type="button" onClick={() => props.onSeleccionar(heroe.id)}>{heroe.nombre}</button>
+          <button type="button" onClick={() => props.onSeleccionar(heroe.id)}>
+            {heroe.nombre}
+          </button>
         </li>
       ))}
     </ul>

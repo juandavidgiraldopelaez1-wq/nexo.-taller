@@ -3,9 +3,7 @@ import type { Heroe, Mision } from "./tipos";
 
 // Un solo estado para la carga: TypeScript obliga a revisar "estado" antes de leer datos o error.
 export type EstadoCarga<T> =
-  | { estado: "cargando" }
-  | { estado: "error"; mensaje: string }
-  | { estado: "listo"; datos: T };
+  { estado: "cargando" } | { estado: "error"; mensaje: string } | { estado: "listo"; datos: T };
 
 export function esObjeto(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === "object" && valor !== null;

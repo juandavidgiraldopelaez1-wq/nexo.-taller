@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { cargarTodasLasPaginas } from "../../../packages/dominio/cargar";
-import { validarCatalogo, validarMisiones, type EstadoCarga } from "../../../packages/dominio/estado";
-import type { Heroe, Mision } from "../../../packages/dominio/tipos";
+import { cargarTodasLasPaginas } from "@dominio/cargar";
+import { validarCatalogo, validarMisiones, type EstadoCarga } from "@dominio/estado";
+import type { Heroe, Mision } from "@dominio/tipos";
 
 // Hook propio: junta el estado de carga, el efecto con limpieza y el reintento
 // para que cualquier componente pueda usar el catálogo con una sola línea.
@@ -13,7 +13,6 @@ export function useCatalogo(url: string) {
   useEffect(() => {
     const controller = new AbortController();
     const usarFixture = new URLSearchParams(location.search).get("fixture") === "invalido";
-    setCarga({ estado: "cargando" });
 
     // Import dinámico: el fixture solo se descarga cuando se pide con ?fixture=invalido.
     const pedirDatos = usarFixture
@@ -31,15 +30,20 @@ export function useCatalogo(url: string) {
         setCarga({ estado: "listo", datos: heroes });
       })
       .catch(e => {
-        if (!controller.signal.aborted) setCarga({ estado: "error", mensaje: e instanceof Error ? e.message : String(e) });
+        if (!controller.signal.aborted)
+          setCarga({ estado: "error", mensaje: e instanceof Error ? e.message : String(e) });
       });
 
     // Limpieza: si el componente se desmonta o se reintenta, la petición anterior se cancela.
     return () => controller.abort();
   }, [url, intento]);
 
-  // Cambiar "intento" vuelve a ejecutar el efecto sin recargar la página.
-  const reintentar = () => setIntento(n => n + 1);
+  // Reintentar: vuelve a "cargando" desde el evento (no dentro del efecto) y cambia "intento",
+  // lo que ejecuta el efecto otra vez sin recargar la página.
+  const reintentar = () => {
+    setCarga({ estado: "cargando" });
+    setIntento(n => n + 1);
+  };
 
   return { carga, misiones, reintentar };
 }

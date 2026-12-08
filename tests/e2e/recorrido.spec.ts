@@ -49,7 +49,10 @@ test("flujo completo: crear, recuperar, editar y eliminar un equipo", async ({ p
   await test.step("2. Reclutar dos héroes en la formación de la misión 1", async () => {
     await page.goto("/formacion/1");
     const botones = page.getByRole("button", { name: textos.reclutar });
-    await expect(botones.first(), "No hay botones «Reclutar»: revisa que el catálogo cargue en /formacion/1.").toBeVisible();
+    await expect(
+      botones.first(),
+      "No hay botones «Reclutar»: revisa que el catálogo cargue en /formacion/1.",
+    ).toBeVisible();
     await botones.nth(0).click();
     await botones.nth(1).click();
   });
@@ -59,7 +62,7 @@ test("flujo completo: crear, recuperar, editar y eliminar un equipo", async ({ p
     await page.getByRole("button", { name: textos.guardarEquipo }).click();
     await expect(
       page.getByRole("status").filter({ hasText: textos.equipoGuardado }),
-      "Después de guardar debe aparecer un mensaje con role=\"status\". Si ves un error, léelo: viene de la API.",
+      'Después de guardar debe aparecer un mensaje con role="status". Si ves un error, léelo: viene de la API.',
     ).toBeVisible();
   });
 

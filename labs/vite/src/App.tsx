@@ -27,30 +27,47 @@ export function App() {
   };
 
   // EquipoProvider está POR ENCIMA del catálogo: el equipo no se pierde al ocultarlo.
-  return <EquipoProvider>
-    <main>
-      <header><p>RETO 04 / MI LABORATORIO</p><h1>NEXO</h1><p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p></header>
+  return (
+    <EquipoProvider>
+      <main>
+        <header>
+          <p>RETO 04 / MI LABORATORIO</p>
+          <h1>NEXO</h1>
+          <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
+        </header>
 
-      <section className="panel" aria-labelledby="titulo-estados">
-        <h2 id="titulo-estados">Estados del catálogo</h2>
-        <label className="buscador">
-          Ver estado
-          <select value={demostracion} onChange={evento => { setDemostracion(evento.target.value as Demostracion); setMensajeDemo(""); }}>
-            <option value="cargando">Cargando</option>
-            <option value="error">Error</option>
-            <option value="vacio">Vacío</option>
-            <option value="lista">Lista</option>
-          </select>
-        </label>
-        <EstadoCatalogo {...propsDemo} />
-        {mensajeDemo && <p aria-live="polite">{mensajeDemo}</p>}
-      </section>
+        <section className="panel" aria-labelledby="titulo-estados">
+          <h2 id="titulo-estados">Estados del catálogo</h2>
+          <label className="buscador">
+            Ver estado
+            <select
+              value={demostracion}
+              onChange={evento => {
+                setDemostracion(evento.target.value as Demostracion);
+                setMensajeDemo("");
+              }}
+            >
+              <option value="cargando">Cargando</option>
+              <option value="error">Error</option>
+              <option value="vacio">Vacío</option>
+              <option value="lista">Lista</option>
+            </select>
+          </label>
+          <EstadoCatalogo {...propsDemo} />
+          {mensajeDemo && <p aria-live="polite">{mensajeDemo}</p>}
+        </section>
 
-      <button type="button" className="alternar" aria-expanded={mostrarCatalogo} onClick={() => setMostrarCatalogo(visible => !visible)}>
-        {mostrarCatalogo ? "Ocultar catálogo" : "Mostrar catálogo"}
-      </button>
+        <button
+          type="button"
+          className="alternar"
+          aria-expanded={mostrarCatalogo}
+          onClick={() => setMostrarCatalogo(visible => !visible)}
+        >
+          {mostrarCatalogo ? "Ocultar catálogo" : "Mostrar catálogo"}
+        </button>
 
-      {mostrarCatalogo && <Catalogo url={API} misionId={misionId} onCambiarMision={setMisionId} />}
-    </main>
-  </EquipoProvider>;
+        {mostrarCatalogo && <Catalogo url={API} misionId={misionId} onCambiarMision={setMisionId} />}
+      </main>
+    </EquipoProvider>
+  );
 }

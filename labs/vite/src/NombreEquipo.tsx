@@ -37,8 +37,16 @@ export function NombreEquipo() {
         />
       </label>
       <button type="submit">Guardar nombre</button>
-      {error && <p id="error-nombre" role="alert">{error}</p>}
-      {nombre && !error && <p>Nombre guardado: <strong>{nombre}</strong></p>}
+      {error && (
+        <p id="error-nombre" role="alert">
+          {error}
+        </p>
+      )}
+      {nombre && !error && (
+        <p>
+          Nombre guardado: <strong>{nombre}</strong>
+        </p>
+      )}
     </form>
   );
 }

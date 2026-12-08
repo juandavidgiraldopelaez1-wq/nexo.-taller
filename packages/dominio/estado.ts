@@ -18,9 +18,11 @@ export const esquemaHeroe = z.object({
   fuerza: z.number(),
   inteligencia: z.number(),
   velocidad: z.number(),
+  poder: z.string().optional(),
   arte: z
     .object({
       retrato: z.string(),
+      cuerpoCompleto: z.string().optional(),
       columna: z.number(),
       fila: z.number(),
       columnas: z.number(),
@@ -51,6 +53,9 @@ export const esquemaMision = z.object({
   presupuesto: z.number().nonnegative(),
   objetivo: z.number().nonnegative(),
   rolesRequeridos: z.array(z.string()),
+  lugarId: z.number().int().positive().optional(),
+  riesgo: z.string().optional(),
+  descripcion: z.string().optional(),
 });
 
 export const esquemaMisiones = z.object({

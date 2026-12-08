@@ -3,7 +3,7 @@ import type { Heroe, Mision } from "./tipos";
 // Estadísticas de una ficha: se recorren con map para no repetir el mismo marcado tres veces.
 export const ESTADISTICAS = [
   { clave: "fuerza", etiqueta: "Fuerza" },
-  { clave: "inteligencia", etiqueta: "Inteligencia" },
+  { clave: "inteligencia", etiqueta: "Intelecto" },
   { clave: "velocidad", etiqueta: "Velocidad" },
 ] as const;
 

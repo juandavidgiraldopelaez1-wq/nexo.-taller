@@ -1,28 +1,35 @@
 import { useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
-import { evaluarMision, resumirEquipo } from "../../../packages/dominio/resumir";
+import { buscarHeroe, evaluarMision, resumirEquipo } from "../../../packages/dominio/resumir";
 import { MAXIMO_INTEGRANTES, sumarCreditos } from "../../../packages/dominio/reclutar";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { useCatalogo } from "./useCatalogo";
+import { useEquipo } from "./EquipoContext";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 
 type Props = {
   url: string;
-  equipo: Heroe[];
-  onAlternar: (heroe: Heroe) => void;
   misionId: number | null;
   onCambiarMision: (id: number | null) => void;
 };
 
-export function Catalogo({ url, equipo, onAlternar, misionId, onCambiarMision }: Props) {
-  const { carga, misiones, reintentar } = useCatalogo(url);
-  const [busqueda, setBusqueda] = useState("");
+export function Catalogo({ url, misionId, onCambiarMision }: Props) {
+  const { carga, misiones, reintentar } = useCatalogo(url); // estado remoto
+  const [busqueda, setBusqueda] = useState(""); // estado local
+  const { ids, despachar } = useEquipo(); // estado global (Context + reducer)
 
-  const visibles = carga.estado === "listo" ? filtrarHeroes(carga.datos, busqueda) : [];
+  const heroes = carga.estado === "listo" ? carga.datos : [];
+  // El Context guarda solo IDs; aquí se convierten en héroes con find.
+  const equipo = ids.map(id => buscarHeroe(heroes, id)).filter((heroe): heroe is Heroe => heroe !== undefined);
+
+  const alternarHeroe = (heroe: Heroe) =>
+    despachar(ids.includes(heroe.id) ? { tipo: "retirar", id: heroe.id } : { tipo: "añadir", id: heroe.id });
+
+  const visibles = filtrarHeroes(heroes, busqueda);
   const resumen = resumirEquipo(equipo);
   const creditos = sumarCreditos(...equipo.map(heroe => heroe.coste));
-  const completo = equipo.length >= MAXIMO_INTEGRANTES;
+  const completo = ids.length >= MAXIMO_INTEGRANTES;
   const mision = misiones.find(m => m.id === misionId);
   const evaluacion = mision ? evaluarMision(equipo, mision) : null;
   const etiqueta = etiquetaMision(mision);
@@ -58,21 +65,24 @@ export function Catalogo({ url, equipo, onAlternar, misionId, onCambiarMision }:
         <li>{evaluacion.alcanzaObjetivo ? "✅" : "❌"} Alcanza la potencia mínima</li>
         <li>{evaluacion.cubreRoles ? "✅ Cubre los roles" : `❌ Faltan roles: ${evaluacion.rolesFaltantes.join(", ")}`}</li>
       </ul>}
+      <button type="button" className="vaciar" disabled={ids.length === 0} onClick={() => despachar({ tipo: "vaciar" })}>
+        Vaciar equipo
+      </button>
     </section>
 
     <label className="buscador">
       Buscar héroe
       <input type="search" value={busqueda} placeholder="Ej: Bruma" onChange={evento => setBusqueda(evento.target.value)} />
     </label>
-    <h2>{visibles.length} de {carga.datos.length} héroes disponibles</h2>
+    <h2>{visibles.length} de {heroes.length} héroes disponibles</h2>
     <div className="catalogo">
       {visibles.map(heroe => {
-        const enEquipo = equipo.some(integrante => integrante.id === heroe.id);
+        const enEquipo = ids.includes(heroe.id);
         return (
           <TarjetaHeroe
             key={heroe.id}
             heroe={heroe}
-            onReclutar={onAlternar}
+            onReclutar={alternarHeroe}
             seleccionada={enEquipo}
             bloqueada={completo && !enEquipo}
           />

@@ -46,6 +46,7 @@ export function GestionEquipos({ heroes, misiones }: Props) {
   const [porEliminar, setPorEliminar] = useState<Equipo | null>(null);
   const [detalle, setDetalle] = useState<string>("");
   const [misionElegida, setMisionElegida] = useState<Record<number, number>>({});
+  const [idBuscado, setIdBuscado] = useState("");
   const token = sesion?.token;
 
   const nombreMision = (id: number) => misiones.find(m => m.id === id)?.nombre ?? `Misión ${id}`;
@@ -94,7 +95,7 @@ export function GestionEquipos({ heroes, misiones }: Props) {
   if (!sesion || !token) {
     return (
       <p>
-        <Link href="/ingresar">Ingresa</Link> para ver y editar tus equipos.
+        <Link href="/ingresar?volver=/equipos">Ingresa</Link> para ver y editar tus equipos.
       </p>
     );
   }
@@ -121,6 +122,33 @@ export function GestionEquipos({ heroes, misiones }: Props) {
           {detalle}
         </p>
       )}
+
+      {/* Consulta por número: un equipo de otra cuenta (aunque también sea tuya) responde 404. */}
+      <form
+        className="buscar-equipo"
+        onSubmit={evento => {
+          evento.preventDefault();
+          const id = Number(idBuscado);
+          if (!Number.isInteger(id) || id < 1) {
+            setAviso({ tipo: "error", texto: "Escribe un número de equipo válido." });
+            return;
+          }
+          setDetalle("");
+          void operar(async () => {
+            const leido = await obtenerEquipo(token, id);
+            setDetalle(
+              `Equipo n.º ${leido.id}: ${leido.nombre}, ${leido.integrantes.length} integrantes, coste ${leido.coste}, potencia ${leido.potencia}.`,
+            );
+            return "Equipo encontrado en tu cuenta.";
+          });
+        }}
+      >
+        <label>
+          Buscar equipo por n.º
+          <input type="number" min={1} value={idBuscado} onChange={evento => setIdBuscado(evento.target.value)} />
+        </label>
+        <button type="submit">Buscar</button>
+      </form>
 
       <section aria-labelledby="titulo-equipos">
         <h2 id="titulo-equipos">Equipos ({equipos.length})</h2>

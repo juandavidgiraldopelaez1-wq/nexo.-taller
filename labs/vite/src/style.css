@@ -85,6 +85,13 @@ button:focus-visible {
   outline-offset: 4px;
 }
 
+/* Paso 6: botón desactivado cuando el equipo está completo */
+button:disabled {
+  background: #415755;
+  color: #a9bdb9;
+  cursor: not-allowed;
+}
+
 /* Paso 2: estadísticas, tarjeta seleccionada y héroe elegido */
 .stats {
   list-style: none;

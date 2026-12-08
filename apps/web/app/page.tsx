@@ -1,69 +1,30 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from "next/link";
+import { Pendiente } from "../components/Pendiente";
 
-export default function Home() {
+// Campaña: portada y misiones. Es un componente de servidor.
+export default function Campana() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main className="pagina">
+      <section aria-labelledby="titulo-portada">
+        <p className="kicker">Ciudad Nexo / Sector 07</p>
+        <h1 id="titulo-portada">Forma tu escuadrón. Protege la ciudad.</h1>
+        <Pendiente pasos={[16, 25, 33]} titulo="Portada">
+          Agrega la imagen de Ciudad Nexo con next/image (prioridad y tamaños declarados), el texto
+          de presentación y un botón con la clase boton-primario hacia la primera misión.
+        </Pendiente>
+      </section>
+
+      <section aria-labelledby="titulo-misiones">
+        <h2 id="titulo-misiones">Misiones</h2>
+        <Pendiente pasos={[16, 7, 5]} titulo="Tarjetas de misión">
+          Carga las misiones en el servidor con cargarCatalogoServidor(API_NEXO) (paso 16) y muestra
+          una tarjeta por misión: nombre, presupuesto, objetivo y roles requeridos (pasos 5 y 7).
+          Cada tarjeta enlaza a /formacion/[id]. Agrega app/loading.tsx y app/error.tsx con reintento.
+        </Pendiente>
+        <p>
+          Mientras tanto puedes navegar a la <Link href="/formacion/1">formación de la misión 1</Link>.
+        </p>
+      </section>
+    </main>
   );
 }

@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Esqueleto de apps/web
 
-## Getting Started
+Estructura inicial de la app Next.js de NEXO. Trae las rutas del flujo obligatorio y un
+marcador `<Pendiente>` en cada parte que construyes con los pasos del taller. Así puedes
+navegar la app desde el primer día y ver qué falta.
 
-First, run the development server:
+## Cuándo usarlo
 
-```bash
+En el paso 15, desde la raíz de nexo-taller. Crea primero la carpeta `apps`: `create-next-app` falla con «The application path is not writable» si no existe.
+
+```sh
+mkdir apps
+npx create-next-app@latest apps/web --ts --eslint --app --use-npm --no-src-dir --no-tailwind --import-alias "@/*"
+cp -R plantillas/web/. apps/web/
+cd apps/web
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+En Windows (PowerShell), cambia la línea de `cp -R` por:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```powershell
+Copy-Item -Recurse -Force plantillas\web\* apps\web\
+Copy-Item plantillas\web\.env.example apps\web\
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+La copia reemplaza `app/page.tsx`, `app/layout.tsx` y `next.config.ts`. Conserva el
+`app/globals.css` que crea Next.js hasta el paso 35.
 
-## Learn More
+## Rutas
 
-To learn more about Next.js, take a look at the following resources:
+| Ruta | Archivo | Pasos |
+| --- | --- | --- |
+| `/` Campaña | `app/page.tsx` | 7, 16, 25, 33 |
+| `/catalogo` | `app/catalogo/page.tsx` | 4, 11, 16, 17, 25 |
+| `/heroes/[id]` | `app/heroes/[id]/page.tsx` | 5, 15, 17 |
+| `/formacion/[id]` | `app/formacion/[id]/page.tsx` | 5, 6, 10, 17, 18, 20, 21, 22 |
+| `/equipos` | `app/equipos/page.tsx` | 18, 21, 26 |
+| `/ingresar` | `app/ingresar/page.tsx` | 19, 20 |
+| `/coordinacion` | `app/coordinacion/page.tsx` | 19, 20 |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Textos que espera la prueba de recorrido
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+La prueba `tests/e2e/recorrido.spec.ts` busca, por ejemplo, el botón «Reclutar», el campo «Nombre del equipo» y el botón «Guardar equipo». La tabla completa está en `/guias/nexo-prueba-recorrido.md`. Si usas esos textos al reemplazar los marcadores, la prueba funciona sin cambios.
 
-## Deploy on Vercel
+## Qué no trae
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `loading.tsx`, `error.tsx` y `not-found.tsx`: son parte de tus evidencias de los pasos 15 y 16.
+- Los archivos de `lib/` de los pasos 16 a 22 y `globals.css` del paso 35: los llevas desde el taller.
+- El estado real del equipo y de la sesión: `context/` trae la estructura y comentarios con lo que falta.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Cómo avanzar
+
+1. Termina un paso en el taller y copia su archivo en la ruta indicada.
+2. Busca en `apps/web` los `<Pendiente>` con ese número de paso.
+3. Reemplaza cada marcador por tu componente y comprueba la pantalla.
+4. Al terminar, borra `components/Pendiente.tsx` y `app/esqueleto.css` (con su import en `layout.tsx`). Si `npm run build` falla después, todavía queda algún marcador por reemplazar.

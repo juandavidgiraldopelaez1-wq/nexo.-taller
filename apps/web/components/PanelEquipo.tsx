@@ -154,7 +154,7 @@ export function PanelEquipo({ mision, heroes }: Props) {
         </form>
       ) : (
         <p>
-          <Link href="/ingresar">Ingresa</Link> para guardar tu equipo.
+          <Link href={`/ingresar?volver=/formacion/${mision.id}`}>Ingresa</Link> para guardar tu equipo.
         </p>
       )}
 

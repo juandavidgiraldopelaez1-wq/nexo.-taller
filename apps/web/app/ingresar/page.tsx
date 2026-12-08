@@ -1,15 +1,14 @@
-import { Pendiente } from "../../components/Pendiente";
+import { FormularioAcceso } from "../../components/FormularioAcceso";
 
-// Registro e inicio de sesión contra la API docente.
+// Registro e inicio de sesión contra la API docente. El formulario (cliente) llama a
+// iniciarSesion o registrarUsuario y guarda la sesión en el Context, solo en memoria.
 export default function Ingresar() {
   return (
     <main className="pagina">
+      <p className="kicker">Acceso de agentes</p>
       <h1>Ingresar</h1>
-      <Pendiente pasos={[19, 20]} titulo="Formulario de acceso">
-        Formulario con alias y clave, con etiquetas visibles y errores junto a cada campo (paso 20).
-        Llama a iniciarSesion o registrarUsuario (paso 19), guarda la respuesta con guardarSesion
-        de useSesion() y redirige a la campaña. Muestra «Ingresando…» mientras espera.
-      </Pendiente>
+      <p>Entra con tu alias para guardar equipos y asignarlos a misiones. Al recargar la página vuelves a ingresar.</p>
+      <FormularioAcceso />
     </main>
   );
 }

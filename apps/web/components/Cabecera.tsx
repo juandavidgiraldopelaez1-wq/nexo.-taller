@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import { useSesion } from "../context/sesion";
+import { useEquipo } from "../context/equipo";
+import { ErrorApi } from "../lib/http";
 
 const enlaces = [
   { href: "/", texto: "Campaña" },
@@ -12,8 +15,32 @@ const enlaces = [
 
 export function Cabecera() {
   const ruta = usePathname();
-  const { sesion } = useSesion();
+  const router = useRouter();
+  const { sesion, salir } = useSesion();
+  const { despachar } = useEquipo();
+  const [saliendo, setSaliendo] = useState(false);
+  const [errorSalir, setErrorSalir] = useState<string | null>(null);
   const actual = (href: string) => (ruta === href ? "page" : undefined);
+
+  // Cierra la sesión en el servidor. Solo si llegó la respuesta se limpian los datos y se muestra el login;
+  // un fallo de red deja la sesión abierta y muestra el error para reintentar con el mismo botón.
+  const manejarSalir = async () => {
+    setSaliendo(true);
+    setErrorSalir(null);
+    try {
+      await salir();
+      despachar({ tipo: "vaciar" }); // la formación en curso también es dato privado de la cuenta
+      router.push("/ingresar");
+    } catch (error) {
+      setErrorSalir(
+        error instanceof ErrorApi
+          ? `No se pudo cerrar la sesión: ${error.message}. Pulsa Salir para reintentar.`
+          : "Sin conexión: la sesión sigue abierta en el servidor. Pulsa Salir para reintentar.",
+      );
+    } finally {
+      setSaliendo(false);
+    }
+  };
 
   return (
     <header className="cabecera-app">
@@ -21,11 +48,12 @@ export function Cabecera() {
         NEXO
       </Link>
       <nav aria-label="Principal">
-        {enlaces.map((enlace) => (
+        {enlaces.map(enlace => (
           <Link key={enlace.href} href={enlace.href} aria-current={actual(enlace.href)}>
             {enlace.texto}
           </Link>
         ))}
+        {/* El rol que llega del servidor decide qué enlaces se ven; la API igual verifica cada permiso. */}
         {sesion?.usuario.rol === "coordinador" && (
           <Link href="/coordinacion" aria-current={actual("/coordinacion")}>
             Coordinación
@@ -34,15 +62,25 @@ export function Cabecera() {
       </nav>
       {sesion ? (
         <div className="sesion-app">
-          <span>{sesion.usuario.usuario}</span>
-          {/* Paso 19: llama a cerrarSesion(sesion.token) y después a limpiarSesion().
-              Si falla la red, muestra el error y permite reintentar. */}
-          <button type="button" className="boton-primario" disabled>
-            Salir
+          <span>
+            {sesion.usuario.usuario} · {sesion.usuario.rol}
+          </span>
+          <button
+            type="button"
+            className="boton-primario"
+            onClick={() => void manejarSalir()}
+            disabled={saliendo}
+            aria-busy={saliendo}
+          >
+            {saliendo ? "Saliendo…" : "Salir"}
           </button>
+          {errorSalir && <p role="alert">{errorSalir}</p>}
         </div>
       ) : (
-        <Link href="/ingresar" className="boton-primario">
+        <Link
+          href={ruta === "/ingresar" ? "/ingresar" : `/ingresar?volver=${encodeURIComponent(ruta)}`}
+          className="boton-primario"
+        >
           Ingresar
         </Link>
       )}

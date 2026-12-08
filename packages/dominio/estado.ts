@@ -51,6 +51,9 @@ export const esquemaMision = z.object({
   presupuesto: z.number().nonnegative(),
   objetivo: z.number().nonnegative(),
   rolesRequeridos: z.array(z.string()),
+  lugarId: z.number().int().positive().optional(),
+  riesgo: z.string().optional(),
+  descripcion: z.string().optional(),
 });
 
 export const esquemaMisiones = z.object({

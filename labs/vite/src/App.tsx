@@ -4,8 +4,8 @@ import { validarCatalogo, validarMisiones, type EstadoCarga } from "../../../pac
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { evaluarMision, resumirEquipo } from "../../../packages/dominio/resumir";
 import { MAXIMO_INTEGRANTES, reclutar, retirar, sumarCreditos } from "../../../packages/dominio/reclutar";
+import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { TarjetaHeroe } from "./TarjetaHeroe";
-import { catalogoInvalido } from "./fixtures/catalogoInvalido";
 
 const API = import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
 
@@ -22,8 +22,9 @@ export function App() {
     const usarFixture = new URLSearchParams(location.search).get("fixture") === "invalido";
     setCarga({ estado: "cargando" });
 
+    // Import dinámico: el fixture solo se descarga cuando se pide con ?fixture=invalido.
     const pedirDatos = usarFixture
-      ? Promise.resolve(catalogoInvalido)
+      ? import("./fixtures/catalogoInvalido").then(modulo => modulo.catalogoInvalido)
       : fetch(API + "/catalogo", { signal: controller.signal }).then(r => {
           if (!r.ok) throw new Error("No pudimos cargar los héroes");
           return r.json();
@@ -55,6 +56,8 @@ export function App() {
   const completo = equipo.length >= MAXIMO_INTEGRANTES;
   const mision = misiones.find(m => m.id === misionId);
   const evaluacion = mision ? evaluarMision(equipo, mision) : null;
+  const etiqueta = etiquetaMision(mision);
+  const objetivo = mision?.objetivo;
 
   return <main>
     <header><p>RETO 04 / MI LABORATORIO</p><h1>NEXO</h1><p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p></header>
@@ -75,11 +78,12 @@ export function App() {
             {misiones.map(m => <option key={m.id} value={m.id}>{m.nombre}</option>)}
           </select>
         </label>
+        <p>Misión: <strong>{etiqueta.nombre}</strong></p>
         <p aria-live="polite" className="elegido">
           Equipo ({equipo.length}/{MAXIMO_INTEGRANTES}): <strong>{equipo.length > 0 ? equipo.map(heroe => heroe.nombre).join(", ") : "vacío"}</strong>
         </p>
-        <p>Coste: <strong>{creditos}</strong>{mision && <> / {mision.presupuesto} créditos</>}</p>
-        <p>Potencia: <strong>{resumen.potencia}</strong>{mision && <> / {mision.objetivo} mínima</>}</p>
+        <p>Coste: <strong>{creditos}</strong> / {etiqueta.presupuesto} créditos</p>
+        <p>Potencia: <strong>{resumen.potencia}</strong>{objetivo !== undefined && <> / {objetivo} mínima</>}</p>
         <p>Roles: <strong>{resumen.roles.length > 0 ? resumen.roles.join(", ") : "ninguno"}</strong></p>
         {evaluacion && <ul className="requisitos">
           <li>{evaluacion.dentroDelPresupuesto ? "✅" : "❌"} Dentro del presupuesto</li>

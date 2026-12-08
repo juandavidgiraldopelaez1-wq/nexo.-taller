@@ -13,6 +13,7 @@ export class ErrorApi extends Error {
 // Petición común para todos los servicios: arma la URL con la base de la API, agrega el token
 // y el Content-Type cuando hace falta, y convierte las respuestas fallidas en ErrorApi.
 // Un fallo de red (sin respuesta) lo lanza fetch y se propaga tal cual, sin status.
+// Una respuesta 204 (No Content) no tiene cuerpo: devuelve undefined sin leer JSON.
 export async function pedirJSON(ruta: string, opciones: RequestInit = {}, token?: string): Promise<unknown> {
   const cabeceras = new Headers(opciones.headers);
   if (token) cabeceras.set("Authorization", `Bearer ${token}`);
@@ -29,9 +30,20 @@ export async function pedirJSON(ruta: string, opciones: RequestInit = {}, token?
     }
     throw new ErrorApi(respuesta.status, mensaje);
   }
+  if (respuesta.status === 204) return undefined;
   return respuesta.json();
 }
 
 export function esObjeto(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === "object" && valor !== null;
+}
+
+// Validación mínima de un recurso de la API (equipo o asignación): un objeto con id numérico.
+// La validación completa de cada campo del equipo llega en el paso 21 (interpretarEquipo).
+export function esRecurso(valor: unknown): valor is { id: number } {
+  return esObjeto(valor) && typeof valor.id === "number";
+}
+
+export function esListaDeRecursos(valor: unknown): valor is { id: number }[] {
+  return Array.isArray(valor) && valor.every(esRecurso);
 }

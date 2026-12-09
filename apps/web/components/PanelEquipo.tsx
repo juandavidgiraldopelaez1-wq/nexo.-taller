@@ -12,6 +12,8 @@ import { asignarEquipo, type AsignacionGraphql } from "../lib/consultas";
 import { crearEquipo, type Equipo } from "../lib/equipos";
 import { formularioEquipoSchema, type DatosEquipo, type ValoresFormularioEquipo } from "../lib/formulario";
 import { ErrorApi, ErrorFormato } from "../lib/http";
+import { recorteArte } from "./TarjetaHeroe";
+import "./PanelEquipo.css";
 
 type Props = {
   mision: Mision;
@@ -55,7 +57,8 @@ export function PanelEquipo({ mision, heroes }: Props) {
     .filter((h): h is Heroe => h !== undefined);
   const evaluacion = evaluarMision(integrantes, mision);
   const puestos = Array.from({ length: 4 }, (_, i) => integrantes[i]);
-  const cumpleMision = evaluacion.dentroDelPresupuesto && evaluacion.alcanzaObjetivo && evaluacion.rolesFaltantes.length === 0;
+  const cumpleMision =
+    evaluacion.dentroDelPresupuesto && evaluacion.alcanzaObjetivo && evaluacion.rolesFaltantes.length === 0;
   const errorIntegrantes = errors.integrantes?.message ?? errors.integrantes?.root?.message;
 
   // handleSubmit solo llama a esta función si Zod aprobó los datos (success: true).
@@ -120,31 +123,61 @@ export function PanelEquipo({ mision, heroes }: Props) {
     }
   };
 
+  const listo = fields.length >= 2 && cumpleMision;
+  const excedido = !evaluacion.dentroDelPresupuesto;
+  const icono = (cumple: boolean) => <span aria-label={cumple ? "Cumplido" : "Pendiente"}>{cumple ? "✓" : "○"}</span>;
+
   return (
     <aside id="equipo" className="panel-equipo" aria-label="Tu equipo">
       <div className="cabecera-equipo">
         <span>PLANIFICADOR DE MISIÓN</span>
+        <span className={listo ? "estado-listo" : "estado-pendiente"}>{listo ? "Lista" : "En preparación"}</span>
       </div>
       <h2>{mision.nombre}</h2>
       {mision.descripcion && <p>{mision.descripcion}</p>}
 
+      <div className="recordatorio-mision">
+        <span>2–4 héroes</span>
+        <span>Máx. {mision.presupuesto} cr.</span>
+        <span>Mín. {mision.objetivo} pts</span>
+        <p>
+          Roles: <strong>{mision.rolesRequeridos.join(" + ")}</strong>
+        </p>
+      </div>
+      <div className="nivel-mision">
+        <span>
+          Riesgo <b>{mision.riesgo ?? "Sin clasificar"}</b>
+        </span>
+        <span>
+          Objetivo <b>{mision.objetivo} pts</b>
+        </span>
+      </div>
+
       <form className="formulario-equipo" onSubmit={handleSubmit(guardar)} noValidate>
         <fieldset
           className="campo-integrantes"
+          aria-labelledby="titulo-formacion"
           aria-invalid={Boolean(errorIntegrantes)}
           aria-describedby={errorIntegrantes ? "error-integrantes" : undefined}
         >
-          <legend className="subtitulo-equipo">
-            <span>Tu formación</span> <span>{fields.length}/4</span>
-          </legend>
-          <button type="button" disabled={ids.length === 0} onClick={() => despachar({ tipo: "vaciar" })}>
-            Vaciar
-          </button>
+          <div className="subtitulo-equipo">
+            <h3 id="titulo-formacion">Tu formación</h3>
+            <span>{fields.length}/4</span>
+            <button type="button" disabled={ids.length === 0} onClick={() => despachar({ tipo: "vaciar" })}>
+              Vaciar
+            </button>
+          </div>
           <div className="puestos">
             {puestos.map((heroe, i) =>
               heroe ? (
                 <div key={fields[i]?.id ?? heroe.id}>
-                  <span>{heroe.nombre}</span>
+                  <span className="retrato-mini" role="img" aria-label={heroe.nombre} style={recorteArte(heroe)} />
+                  <span className="miembro">
+                    <strong>{heroe.nombre}</strong>
+                    <small>
+                      {heroe.rol} · {heroe.coste} cr.
+                    </small>
+                  </span>
                   <button
                     type="button"
                     aria-label={`Retirar a ${heroe.nombre}`}
@@ -158,7 +191,9 @@ export function PanelEquipo({ mision, heroes }: Props) {
                 </div>
               ) : (
                 <div key={`vacio-${i}`}>
-                  <span className="plaza-vacia">+</span>
+                  <span className="plaza-vacia" aria-hidden="true">
+                    +
+                  </span>
                   <span>Recluta un agente</span>
                 </div>
               ),
@@ -171,7 +206,7 @@ export function PanelEquipo({ mision, heroes }: Props) {
           )}
         </fieldset>
 
-        <div className="indicador">
+        <div className={excedido ? "indicador excedido" : "indicador"}>
           <div>
             <span>Presupuesto</span>
             <strong>
@@ -179,7 +214,11 @@ export function PanelEquipo({ mision, heroes }: Props) {
               <small> / {mision.presupuesto} cr.</small>
             </strong>
           </div>
-          <progress value={Math.min(evaluacion.coste, mision.presupuesto)} max={mision.presupuesto} aria-label="Presupuesto utilizado" />
+          <progress
+            value={Math.min(evaluacion.coste, mision.presupuesto)}
+            max={mision.presupuesto}
+            aria-label="Presupuesto utilizado"
+          />
         </div>
         <div className="indicador">
           <div>
@@ -189,34 +228,47 @@ export function PanelEquipo({ mision, heroes }: Props) {
               <small> / {mision.objetivo}</small>
             </strong>
           </div>
-          <progress value={Math.min(evaluacion.potencia, mision.objetivo)} max={mision.objetivo} aria-label="Potencia requerida alcanzada" />
+          <progress
+            value={Math.min(evaluacion.potencia, mision.objetivo)}
+            max={mision.objetivo}
+            aria-label="Potencia requerida alcanzada"
+          />
         </div>
         <ul className="comprobaciones" aria-label="Requisitos de la misión">
           <li className={fields.length >= 2 ? "cumplido" : "pendiente"}>
-            {fields.length >= 2 ? "✓" : "○"} {fields.length} de 4 plazas · mínimo 2
+            {icono(fields.length >= 2)}
+            {fields.length} de 4 plazas · mínimo 2
           </li>
           <li className={evaluacion.dentroDelPresupuesto ? "cumplido" : "pendiente"}>
+            {icono(evaluacion.dentroDelPresupuesto)}
             {evaluacion.dentroDelPresupuesto
-              ? `✓ ${mision.presupuesto - evaluacion.coste} créditos disponibles`
-              : `○ Te pasas por ${evaluacion.coste - mision.presupuesto} créditos`}
+              ? `${mision.presupuesto - evaluacion.coste} créditos disponibles`
+              : `Te pasas por ${evaluacion.coste - mision.presupuesto} créditos`}
           </li>
           <li className={evaluacion.alcanzaObjetivo ? "cumplido" : "pendiente"}>
+            {icono(evaluacion.alcanzaObjetivo)}
             {evaluacion.alcanzaObjetivo
-              ? "✓ Potencia suficiente"
-              : `○ Faltan ${mision.objetivo - evaluacion.potencia} puntos de potencia`}
+              ? "Potencia suficiente"
+              : `Faltan ${mision.objetivo - evaluacion.potencia} puntos de potencia`}
           </li>
           {mision.rolesRequeridos.map(rol => (
             <li key={rol} className={evaluacion.rolesFaltantes.includes(rol) ? "pendiente" : "cumplido"}>
-              {evaluacion.rolesFaltantes.includes(rol) ? `○ Falta ${rol}` : `✓ ${rol}`}
+              {icono(!evaluacion.rolesFaltantes.includes(rol))}
+              {rol}
             </li>
           ))}
         </ul>
-        {fields.length >= 2 && !cumpleMision && (
-          <p className="aviso-mision" role="note">
-            Puedes guardar este equipo, pero todavía no cumple esta misión (presupuesto, potencia o roles): no podrás
-            asignarlo hasta ajustarlo.
+
+        <div className={listo ? "estado-despliegue listo" : "estado-despliegue"}>
+          <span>{listo ? "LISTA PARA DESPLEGAR" : "PREPARANDO EL DESPLIEGUE"}</span>
+          <p>
+            {listo
+              ? "Tu formación cumple todas las condiciones. Guárdala y asígnala a la misión."
+              : fields.length >= 2
+                ? "Puedes guardar este equipo, pero todavía no cumple esta misión (presupuesto, potencia o roles): no podrás asignarlo hasta ajustarlo."
+                : "Completa los requisitos: recluta entre 2 y 4 héroes con los roles de la misión."}
           </p>
-        )}
+        </div>
 
         {sesion ? (
           <>
@@ -235,41 +287,56 @@ export function PanelEquipo({ mision, heroes }: Props) {
                 </p>
               )}
             </div>
-            <button type="submit" className="boton-primario" disabled={isSubmitting}>
+            <button type="submit" className="primario" disabled={isSubmitting}>
               {isSubmitting ? "Guardando…" : "Guardar equipo"}
+              <span aria-hidden="true">↗</span>
             </button>
             {guardado && (
-              <p role="status">
+              <p role="status" className="resultado">
                 Equipo guardado: {guardado.nombre} (n.º {guardado.id}). <Link href="/equipos">Ver mis equipos</Link>
               </p>
             )}
-            {errors.root?.servidor && <p role="alert">{errors.root.servidor.message}</p>}
+            {errors.root?.servidor && (
+              <p role="alert" className="resultado no-apto">
+                {errors.root.servidor.message}
+              </p>
+            )}
             {guardado && (
               <div className="asignar-mision">
-                <button type="button" onClick={() => void asignar()} disabled={!guardadoCumple || asignando || asignacion !== null}>
+                <button
+                  type="button"
+                  className="secundario"
+                  onClick={() => void asignar()}
+                  disabled={!guardadoCumple || asignando || asignacion !== null}
+                >
                   {asignando ? "Asignando…" : "Asignar a esta misión"}
                 </button>
                 {!guardadoCumple && (
-                  <p role="note">
+                  <p role="note" className="nota">
                     «{guardado.nombre}» no cumple esta misión (presupuesto, potencia o roles). Ajusta la formación y
                     guarda otro equipo para asignarlo.
                   </p>
                 )}
                 {asignacion && (
-                  <p role="status">
+                  <p role="status" className="resultado">
                     Equipo asignado a {mision.nombre} (asignación n.º {asignacion.id}).{" "}
                     <Link href="/equipos">Ver en Mis equipos</Link>
                   </p>
                 )}
-                {errorAsignar && <p role="alert">{errorAsignar}</p>}
+                {errorAsignar && (
+                  <p role="alert" className="resultado no-apto">
+                    {errorAsignar}
+                  </p>
+                )}
               </div>
             )}
           </>
         ) : (
-          <p>
+          <p className="invitacion">
             <Link href={`/ingresar?volver=/formacion/${mision.id}`}>Ingresa</Link> para guardar tu equipo.
           </p>
         )}
+        <small className="nota">La formación permanece en esta sesión hasta que la guardes en tu cuenta.</small>
       </form>
     </aside>
   );

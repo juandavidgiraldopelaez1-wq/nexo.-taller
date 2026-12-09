@@ -1,0 +1,74 @@
+/* Catálogo de héroes: misma rejilla y filtros que el arsenal de la formación, a 4 columnas. Solo tokens. */
+.vista-catalogo {
+  max-width: var(--ancho-maximo);
+  margin: auto;
+  padding: var(--espacio-6) var(--margen-pagina) var(--espacio-9);
+}
+
+.cabecera-catalogo {
+  padding-bottom: var(--espacio-6);
+  margin-bottom: var(--espacio-6);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.cabecera-catalogo h1 {
+  margin: var(--espacio-3) 0;
+  font-size: clamp(1.875rem, 4vw, 3rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.cabecera-catalogo > p:last-child {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-tenue);
+}
+
+/* Leer catálogo / Actualizar (caché del paso 25): botones secundarios y el origen de los datos. */
+.acciones-catalogo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+  margin-bottom: var(--espacio-6);
+}
+
+.acciones-catalogo button {
+  padding: 0.625rem var(--espacio-4);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--color-texto);
+  cursor: pointer;
+  transition:
+    border-color var(--duracion-rapida),
+    color var(--duracion-rapida);
+}
+
+.acciones-catalogo button:hover:not(:disabled) {
+  border-color: var(--color-acento);
+  color: var(--color-acento);
+}
+
+.acciones-catalogo button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.acciones-catalogo p {
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+}
+
+.acciones-catalogo strong {
+  font-weight: 500;
+  color: var(--color-texto-suave);
+}
+
+.acciones-catalogo [role="alert"] {
+  flex-basis: 100%;
+  color: var(--color-texto-peligro);
+}

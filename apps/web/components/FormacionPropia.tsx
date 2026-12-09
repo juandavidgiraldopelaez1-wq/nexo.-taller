@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import type { Heroe, Mision } from "@dominio/tipos";
 import { useSesion } from "../context/sesion";
 import { ErrorApi } from "../lib/http";
-import { obtenerMision } from "../lib/misionesPropias";
+import { obtenerMision } from "../lib/misionesApi";
 import { VistaFormacion } from "./VistaFormacion";
 
 type Props = {

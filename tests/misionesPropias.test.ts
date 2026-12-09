@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { obtenerMision, obtenerMisionesConToken } from "../apps/web/lib/misionesPropias";
+import { obtenerMision, obtenerMisionesConToken } from "../apps/web/lib/misionesApi";
 import { consultarMision } from "../apps/web/lib/consultas";
 import { ErrorApi } from "../apps/web/lib/http";
 

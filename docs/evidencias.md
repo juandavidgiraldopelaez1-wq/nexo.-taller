@@ -92,6 +92,7 @@ Archivo y símbolo: `labs/vite/src/EstadoCatalogo.tsx` · `EstadoCatalogo`
 Prueba o captura: `tests/EstadoCatalogo.test.tsx` (carga, error con reintento y vacío) pasa con `npm test`.
 Qué aprendí: Aprendí a crear componentes que representan diferentes estados de una aplicación, como carga, error y ausencia de resultados.
 Decisión de estilos (paso 31): separé los tokens primitivos (`packages/estilos/primitivos.css`, qué color es) de los semánticos (`packages/estilos/semanticos.css`, para qué sirve). Los componentes solo usan los semánticos, como `var(--color-acento)`. Por eso la clase `.tema-formacion` redefine solo tres variables (acento, hover y foco) y todo lo que está dentro se vuelve dorado sin duplicar ni una regla de los componentes.
+Contraste (paso 34): `packages/estilos/contraste.ts` calcula la razón de contraste de WCAG y `tests/contraste.test.ts` protege la paleta. El borde normal (`#304243` sobre `#0c181a`) da 1.71:1, y WCAG 1.4.11 pide al menos 3:1 para que el contorno de un control se distinga. Por eso los campos usan `--color-borde-fuerte` (`#6d897a`, 4.74:1 sobre el fondo), mientras que `--color-borde` queda para separadores decorativos, que no necesitan cumplir ese mínimo.
 Pendiente: Ninguno.
 
 ## Paso 13 · Módulo 3 · Tooling y flujo de desarrollo

@@ -19,6 +19,7 @@ import {
   type Equipo,
 } from "../lib/equipos";
 import { asignarEquipo } from "../lib/consultas";
+import { useMisiones } from "../lib/misionesPropias";
 import {
   actualizarAsignacion,
   eliminarAsignacion,
@@ -45,7 +46,9 @@ function describirError(error: unknown): string {
 
 // Mis equipos: lee, edita y elimina equipos y asignaciones guardados en la API.
 // Después de cada cambio vuelve a consultar la API, porque el servidor recalcula coste, potencia y roles.
-export function GestionEquipos({ heroes, misiones }: Props) {
+export function GestionEquipos({ heroes, misiones: misionesComunes }: Props) {
+  // Con sesión también llegan las misiones que publicó la cuenta (coordinador): se pueden elegir y asignar.
+  const misiones = useMisiones(misionesComunes);
   const { sesion, limpiarSesion } = useSesion();
   const { ids: formacionActual, despachar } = useEquipo();
   const router = useRouter();
@@ -198,7 +201,11 @@ export function GestionEquipos({ heroes, misiones }: Props) {
                   >
                     <label>
                       Nombre del equipo
-                      <input value={nuevoNombre} maxLength={60} onChange={evento => setNuevoNombre(evento.target.value)} />
+                      <input
+                        value={nuevoNombre}
+                        maxLength={60}
+                        onChange={evento => setNuevoNombre(evento.target.value)}
+                      />
                     </label>
                     <button type="submit">Guardar cambios</button>
                     <button type="button" onClick={() => setEditando(null)}>
@@ -236,7 +243,10 @@ export function GestionEquipos({ heroes, misiones }: Props) {
                       title="Usa los héroes que tienes ahora en la formación"
                       onClick={() =>
                         void operar(async () => {
-                          await reemplazarEquipo(token, equipo.id, { nombre: equipo.nombre, integrantes: formacionActual });
+                          await reemplazarEquipo(token, equipo.id, {
+                            nombre: equipo.nombre,
+                            integrantes: formacionActual,
+                          });
                           return `Integrantes reemplazados con tu formación actual (${formacionActual.length} héroes).`;
                         })
                       }

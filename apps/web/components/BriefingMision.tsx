@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import type { Mision } from "@dominio/tipos";
 import { consultarMision, type MisionDetalle } from "../lib/consultas";
 import { ErrorApi, ErrorFormato } from "../lib/http";
+import { useSesion } from "../context/sesion";
 
 type Props = {
   mision: Mision;
@@ -29,11 +30,12 @@ export function BriefingMision({ mision, numero }: Props) {
   const dialogo = useRef<HTMLDialogElement>(null);
   const boton = useRef<HTMLButtonElement>(null);
   const [detalle, setDetalle] = useState<Detalle>({ estado: "inactivo" });
+  const { sesion } = useSesion();
 
   const cargar = async () => {
     setDetalle({ estado: "cargando" });
     try {
-      setDetalle({ estado: "listo", datos: await consultarMision(mision.id) });
+      setDetalle({ estado: "listo", datos: await consultarMision(mision.id, sesion?.token) });
     } catch (error) {
       setDetalle({ estado: "error", mensaje: describirError(error) });
     }
@@ -55,7 +57,12 @@ export function BriefingMision({ mision, numero }: Props) {
         Objetivo y condiciones <span aria-hidden="true">↗</span>
       </button>
 
-      <dialog ref={dialogo} className="briefing" aria-labelledby="briefing-titulo" onClose={() => boton.current?.focus()}>
+      <dialog
+        ref={dialogo}
+        className="briefing"
+        aria-labelledby="briefing-titulo"
+        onClose={() => boton.current?.focus()}
+      >
         <div className="briefing-portada">
           <button type="button" className="briefing-cerrar" onClick={cerrar}>
             Cerrar ×
@@ -119,7 +126,11 @@ export function BriefingMision({ mision, numero }: Props) {
             </div>
           </section>
 
-          <section aria-labelledby="candidatos-titulo" className="candidatos-mision" aria-busy={detalle.estado === "cargando"}>
+          <section
+            aria-labelledby="candidatos-titulo"
+            className="candidatos-mision"
+            aria-busy={detalle.estado === "cargando"}
+          >
             <h3 id="candidatos-titulo">Héroes con los roles requeridos</h3>
             {detalle.estado === "cargando" && <p role="status">Consultando la misión…</p>}
             {detalle.estado === "error" && (

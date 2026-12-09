@@ -37,6 +37,7 @@ export function PublicarMision({ lugares }: Props) {
   const [errores, setErrores] = useState<Errores>({});
   const [aviso, setAviso] = useState<Aviso>(null);
   const [enviando, setEnviando] = useState(false);
+  const [publicada, setPublicada] = useState<number | null>(null);
 
   if (!sesion) {
     return (
@@ -68,11 +69,15 @@ export function PublicarMision({ lugares }: Props) {
     try {
       const mision = await publicarMision(sesion.token, datos);
       setAviso({ tipo: "exito", texto: `Misión publicada: n.º ${mision.id} · ${mision.nombre}.` });
+      setPublicada(mision.id);
       setNombre("");
       setRoles([]);
     } catch (error) {
       if (error instanceof ErrorApi && error.status === 403) {
-        setAviso({ tipo: "error", texto: "Acceso denegado: solo una cuenta coordinadora puede publicar misiones (403)." });
+        setAviso({
+          tipo: "error",
+          texto: "Acceso denegado: solo una cuenta coordinadora puede publicar misiones (403).",
+        });
       } else if (error instanceof ErrorApi && error.status === 401) {
         limpiarSesion("Tu sesión venció. Ingresa de nuevo.");
       } else if (error instanceof ErrorApi) {
@@ -91,7 +96,8 @@ export function PublicarMision({ lugares }: Props) {
     <>
       {sesion.usuario.rol !== "coordinador" && (
         <p role="note">
-          Tu cuenta es <strong>operadora</strong>. Puedes intentar publicar, pero la API responderá 403 (acceso denegado).
+          Tu cuenta es <strong>operadora</strong>. Puedes intentar publicar, pero la API responderá 403 (acceso
+          denegado).
         </p>
       )}
 
@@ -174,9 +180,11 @@ export function PublicarMision({ lugares }: Props) {
         </fieldset>
 
         {aviso && <p role={aviso.tipo === "exito" ? "status" : "alert"}>{aviso.texto}</p>}
-        {aviso?.tipo === "exito" && (
+        {aviso?.tipo === "exito" && publicada !== null && (
           <p>
-            <Link href="/">Ver la misión en la campaña</Link>
+            {/* Navegación del cliente: la sesión sigue abierta y la misión propia se carga con el token. */}
+            <Link href={`/formacion/${publicada}`}>Abrir la misión en la sala de mando ↗</Link> ·{" "}
+            <Link href="/#misiones">Verla en la campaña</Link>
           </p>
         )}
 

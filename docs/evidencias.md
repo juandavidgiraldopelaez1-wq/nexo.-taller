@@ -4,7 +4,7 @@ Cada tema tiene implementación y prueba. Este archivo no es una calificación.
 
 - Repositorio: https://github.com/juandavidgiraldopelaez1-wq/nexo.-taller
 - Producción: https://nexo-taller-apps.vercel.app
-- Commit entregado: (se completa al final del taller)
+- Commit entregado: `441e7c0` (merge del PR #42, último cambio de código y diseño; el commit siguiente solo completa este archivo)
 - Cómo se revisa este índice: `npm test` ejecuta `tests/evidencias.test.ts`, que lee este archivo, aplica `revisarEntrega` (paso 29) y comprueba que cada ruta existe y contiene su símbolo.
 
 Formato de cada sección: «Archivo y símbolo» lleva la ruta y el símbolo entre comillas invertidas; «Prueba o captura» dice cómo se comprueba.
@@ -214,3 +214,6 @@ Pendiente: Ninguno.
 Archivo y símbolo: `packages/dominio/revisarEntrega.ts` · `revisarEntrega`
 Prueba o captura: `tests/revisarEntrega.test.ts` y `tests/evidencias.test.ts` (aplica `revisarEntrega` a este archivo) pasan con `npm test`.
 Qué aprendí: Aprendí la importancia de documentar un proyecto, organizar su estructura, verificar que otras personas puedan ejecutarlo y preparar una explicación clara de las decisiones técnicas tomadas.
+Prueba del README (9 de diciembre de 2026): un compañero siguió el README desde cero y le funcionó correctamente.
+Mejora registrada: la instalación necesita tres `npm ci` (raíz, `apps/web` y `labs/signals`); una mejora futura es un script único en la raíz (por ejemplo `npm run instalar`) que los ejecute en orden.
+Pendiente: Ensayar la defensa de cinco minutos.

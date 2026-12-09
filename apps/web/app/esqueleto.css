@@ -21,7 +21,8 @@
   flex-wrap: wrap;
   gap: var(--espacio-5, 1.5rem);
 }
-.cabecera-app a {
+/* :not(.boton-primario): sin esto, esta regla (más específica) le quitaba al botón «Ingresar» su color sobre el acento. */
+.cabecera-app a:not(.boton-primario) {
   color: inherit;
   text-decoration: none;
 }

@@ -1,0 +1,363 @@
+/* Briefing de la misión (<dialog>). Portado de la referencia NEXO; solo tokens. */
+.briefing {
+  width: min(56.25rem, calc(100% - 2rem));
+  max-height: 90dvh;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid color-mix(in srgb, var(--color-borde-fuerte) 80%, transparent);
+  border-radius: 1.125rem;
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: var(--sombra-dialogo);
+}
+
+.briefing[open] {
+  animation: abrir-briefing var(--duracion-media) var(--curva-nexo);
+}
+
+.briefing::backdrop {
+  background: color-mix(in srgb, var(--color-fondo-profundo) 85%, transparent);
+  backdrop-filter: blur(5px);
+}
+
+.briefing-portada {
+  position: relative;
+  isolation: isolate;
+  height: 16.875rem;
+  overflow: hidden;
+}
+
+/* La ilustración de la ciudad va de fondo; el degradado inferior hace legible el titular. */
+.briefing-portada::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url(/imagenes/nexo/ciudad-misiones.png) center 45% / cover;
+}
+
+.briefing-portada::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, var(--color-superficie), transparent 100%);
+}
+
+.briefing-cerrar {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  padding: 0.625rem var(--espacio-4);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-pildora);
+  background: color-mix(in srgb, var(--color-fondo-profundo) 87%, transparent);
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+.briefing-cerrar:hover {
+  background: var(--color-superficie-activa);
+}
+
+.briefing-titular {
+  position: absolute;
+  right: 2.25rem;
+  bottom: 1.5625rem;
+  left: 2.25rem;
+}
+
+.briefing-titular > span {
+  font-size: 0.625rem;
+  letter-spacing: 0.17em;
+  color: var(--color-texto-suave);
+}
+
+.briefing-titular h2 {
+  margin: 0.875rem 0 var(--espacio-3);
+  font-size: 2.625rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.briefing-titular p {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-texto-suave);
+}
+
+.briefing-cuerpo {
+  padding: var(--espacio-2) 2.25rem 1.625rem;
+}
+
+.briefing-objetivo {
+  display: grid;
+  grid-template-columns: 8.75rem 1fr;
+  column-gap: var(--espacio-5);
+  padding-bottom: var(--espacio-5);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.etiqueta-briefing {
+  padding-top: 0.375rem;
+  font-size: var(--texto-sm);
+  color: var(--color-acento);
+}
+
+.briefing-objetivo > p {
+  margin: 0 0 var(--espacio-3);
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+
+.briefing-objetivo .explicacion-briefing {
+  grid-column: 2;
+  font-size: var(--texto-sm);
+  line-height: 1.7;
+  color: var(--color-texto-suave);
+}
+
+.briefing-cuerpo h3 {
+  margin: 1.625rem 0 1.25rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.condiciones-mision dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  margin: 0;
+}
+
+.condiciones-mision dl > div {
+  padding: 0 0 1.25rem;
+}
+
+.condiciones-mision dt {
+  margin-bottom: var(--espacio-3);
+  font-size: 0.75rem;
+  color: var(--color-texto-suave);
+}
+
+.condiciones-mision dd {
+  margin: 0 0 0.5625rem;
+  font-family: var(--fuente-titulo);
+  font-size: 2.3125rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--color-acento);
+}
+
+.condiciones-mision dd > span {
+  font-family: var(--fuente-texto);
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  color: var(--color-texto-suave);
+}
+
+.condiciones-mision small {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+}
+
+.roles-requeridos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.625rem 1.25rem;
+  padding: 1.125rem 1.25rem;
+  border-radius: var(--radio-md);
+  background: color-mix(in srgb, var(--color-acento) 10%, var(--color-superficie-activa));
+}
+
+.roles-requeridos > span {
+  align-self: center;
+  font-size: var(--texto-sm);
+}
+
+.roles-requeridos > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+}
+
+.roles-requeridos strong {
+  padding: 0.4375rem 0.6875rem;
+  border-radius: 0.25rem;
+  background: var(--color-acento);
+  font-size: 0.75rem;
+  color: var(--color-sobre-acento);
+}
+
+.roles-requeridos p {
+  grid-column: 1 / -1;
+  margin: 0.1875rem 0 0;
+  font-size: 0.75rem;
+  color: var(--color-texto-suave);
+}
+
+.candidatos-mision p {
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+}
+
+.candidatos-mision ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  padding: 0;
+  list-style: none;
+}
+
+.candidatos-mision li {
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-pildora);
+  font-size: 0.75rem;
+}
+
+.candidatos-mision li span {
+  color: var(--color-texto-tenue);
+}
+
+.formula-mision {
+  margin-top: 1.25rem;
+  font-size: 0.75rem;
+  color: var(--color-texto-suave);
+}
+
+.formula-mision summary {
+  padding: 0.375rem 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.formula-mision p {
+  line-height: 1.7;
+}
+
+.formula-mision code {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: var(--texto-xs);
+  line-height: 1.8;
+}
+
+.pasos-mision {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  margin-top: var(--espacio-5);
+  padding-top: 1.375rem;
+  border-top: 1px solid var(--color-borde);
+}
+
+.pasos-mision > span {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  font-size: var(--texto-xs);
+  color: var(--color-texto-suave);
+}
+
+.pasos-mision b {
+  display: grid;
+  place-items: center;
+  width: 1.4375rem;
+  height: 1.4375rem;
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: 50%;
+  font-size: 0.625rem;
+  color: var(--color-acento);
+}
+
+.briefing-acciones {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-5);
+  padding: 1.25rem 2.25rem;
+  border-top: 1px solid var(--color-borde);
+  background: var(--color-superficie-elevada);
+}
+
+.briefing-acciones p {
+  flex: 1;
+  margin: 0;
+  font-size: var(--texto-xs);
+  line-height: 1.7;
+  color: var(--color-texto-suave);
+}
+
+@keyframes abrir-briefing {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+}
+
+@media (max-width: 700px) {
+  .briefing {
+    max-height: 94dvh;
+  }
+
+  .briefing-portada {
+    height: 14.0625rem;
+  }
+
+  .briefing-titular {
+    right: 1.375rem;
+    left: 1.375rem;
+  }
+
+  .briefing-titular h2 {
+    font-size: 2rem;
+  }
+
+  .briefing-cuerpo {
+    padding: 0.3125rem 1.375rem 1.375rem;
+  }
+
+  .briefing-objetivo,
+  .roles-requeridos {
+    display: block;
+  }
+
+  .etiqueta-briefing {
+    display: block;
+    margin-bottom: 0.625rem;
+  }
+
+  .condiciones-mision dl {
+    gap: 0.625rem;
+  }
+
+  .condiciones-mision dd {
+    font-size: 1.875rem;
+  }
+
+  .roles-requeridos > div {
+    justify-content: start;
+    margin: var(--espacio-3) 0;
+  }
+
+  .briefing-acciones {
+    display: block;
+    padding: var(--espacio-4) 1.375rem;
+  }
+
+  .briefing-acciones p {
+    margin-bottom: 0.625rem;
+  }
+
+  .briefing-acciones .primario {
+    width: 100%;
+  }
+}

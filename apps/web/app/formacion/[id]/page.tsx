@@ -5,8 +5,11 @@ import { API_NEXO } from "../../../lib/config";
 import { cargarCatalogoServidor } from "../../../lib/catalogoServidor";
 import { obtenerTodosLosHeroes } from "../../../lib/catalogo";
 import { BriefingMision } from "../../../components/BriefingMision";
+import { EscenarioEquipo } from "../../../components/EscenarioEquipo";
 import { FiltrosCatalogo } from "../../../components/FiltrosCatalogo";
 import { PanelEquipo } from "../../../components/PanelEquipo";
+import "./formacion.css";
+import "../../../components/BriefingMision.css";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -27,21 +30,29 @@ export default async function Formacion({ params }: Props) {
   const numero = String(indice + 1).padStart(2, "0");
 
   return (
-    <main className="pagina tema-formacion">
-      <Link href="/">← Volver a la campaña</Link>
+    <main className="vista-formacion tema-formacion">
       <div className="cabecera-formacion">
+        <Link href="/">← Volver a la campaña</Link>
         <div>
           <div>
-            <p className="kicker">PREPARACIÓN DEL ESCUADRÓN</p>
+            <p>PREPARACIÓN DEL ESCUADRÓN</p>
             <h1>{mision.nombre}</h1>
           </div>
           <BriefingMision mision={mision} numero={numero} />
         </div>
+        <p>Recluta tus unidades. Equilibra los roles. Prepara la operación.</p>
       </div>
-      <div className="dos-columnas">
-        <section aria-label="Héroes disponibles">
-          <FiltrosCatalogo heroes={heroes} />
-        </section>
+
+      <EscenarioEquipo heroes={heroes} riesgo={mision.riesgo} />
+
+      <div className="operaciones">
+        <FiltrosCatalogo
+          heroes={heroes}
+          variante="cuerpo"
+          presupuesto={mision.presupuesto}
+          kicker="02 / EL ESCUADRÓN"
+          titulo="Arsenal de héroes"
+        />
         <PanelEquipo mision={mision} heroes={heroes} />
       </div>
     </main>

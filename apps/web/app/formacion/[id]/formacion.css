@@ -1,0 +1,361 @@
+/* Sala de mando (formación). Portado de la referencia NEXO con tokens: dentro de .tema-formacion
+   --color-acento es dorado, así que todo lo que usa el acento se vuelve dorado sin reglas extra. */
+.vista-formacion {
+  --texto-calido: color-mix(in srgb, var(--color-acento) 22%, var(--color-texto));
+  padding-bottom: 1px;
+  background:
+    radial-gradient(
+      ellipse at 50% 10%,
+      color-mix(in srgb, var(--color-superficie-activa) 80%, transparent) 0,
+      transparent 65%
+    ),
+    var(--color-fondo-profundo);
+}
+
+.vista-formacion .kicker {
+  color: var(--color-acento);
+}
+
+/* ---------- Cabecera de la misión ---------- */
+.cabecera-formacion {
+  max-width: var(--ancho-maximo);
+  margin: auto;
+  padding: var(--espacio-6) var(--margen-pagina) 1.75rem;
+}
+
+.cabecera-formacion > a {
+  display: inline-block;
+  margin-bottom: 1.75rem;
+  font-size: 0.75rem;
+  color: var(--color-texto-tenue);
+}
+
+.cabecera-formacion > a:hover {
+  color: var(--color-acento);
+}
+
+.cabecera-formacion > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-5);
+}
+
+.cabecera-formacion > div > div > p {
+  margin: 0;
+  font-size: 0.625rem;
+  letter-spacing: 0.2em;
+  color: var(--color-acento);
+}
+
+.cabecera-formacion h1 {
+  margin: var(--espacio-3) 0;
+  font-size: clamp(1.875rem, 4vw, 3rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--texto-calido);
+}
+
+.cabecera-formacion > p {
+  margin: var(--espacio-2) 0 0;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-tenue);
+}
+
+/* Botón de texto que abre el briefing (cabecera y panel). */
+.ver-briefing {
+  padding: 0.1875rem 0 0.875rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--color-acento);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.ver-briefing:hover {
+  color: var(--color-acento-hover);
+}
+
+/* Botón principal de la referencia (briefing y panel). */
+.primario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-5);
+  padding: var(--espacio-4) 1.4375rem;
+  border: 0;
+  border-radius: 0.4375rem;
+  background: var(--color-acento);
+  font: inherit;
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  color: var(--color-sobre-acento);
+  cursor: pointer;
+  transition:
+    background var(--duracion-rapida),
+    transform var(--duracion-rapida) var(--curva-nexo);
+}
+
+.primario:hover:not(:disabled) {
+  background: var(--color-acento-hover);
+  transform: translateY(-2px);
+}
+
+/* ---------- Cuartel de operaciones ---------- */
+.escenario-equipo {
+  position: relative;
+  isolation: isolate;
+  max-width: var(--ancho-maximo);
+  min-height: 27.8125rem;
+  margin: 0 auto;
+  overflow: hidden;
+  border-block: 1px solid color-mix(in srgb, var(--color-acento) 30%, transparent);
+  background: var(--color-fondo-profundo);
+}
+
+.fondo-cuartel {
+  position: absolute;
+  inset: -1.875rem;
+  z-index: -3;
+  background:
+    linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--color-fondo-profundo) 86%, transparent),
+      color-mix(in srgb, var(--color-superficie-elevada) 33%, transparent) 70%
+    ),
+    url(/imagenes/nexo/ciudad-misiones.png) center 50% / cover;
+}
+
+.niebla-cuartel {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, var(--color-fondo-profundo) 0%, transparent 38%),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-fondo-profundo) 67%, transparent),
+      transparent 25%,
+      transparent 75%,
+      color-mix(in srgb, var(--color-fondo-profundo) 67%, transparent)
+    );
+}
+
+.escenario-leyenda {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.9375rem;
+  padding: 1.375rem 1.875rem;
+  font-size: 0.625rem;
+  letter-spacing: 0.15em;
+  color: var(--texto-calido);
+}
+
+.unidades {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.125rem;
+  max-width: 67.5rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.puesto-unidad {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  min-height: 20.625rem;
+}
+
+.plataforma-unidad {
+  position: absolute;
+  bottom: 2.625rem;
+  z-index: -1;
+  width: 92%;
+  max-width: 14.375rem;
+  height: 3.375rem;
+  border: 1px solid color-mix(in srgb, var(--color-acento) 65%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--color-acento) 18%, transparent) 0,
+    color-mix(in srgb, var(--color-superficie-activa) 55%, transparent) 55%,
+    var(--color-fondo-profundo) 72%
+  );
+  box-shadow:
+    0 10px 30px color-mix(in srgb, var(--color-fondo-profundo) 35%, transparent),
+    inset 0 0 0 5px var(--color-superficie);
+}
+
+.unidad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  width: 100%;
+  min-height: 20.625rem;
+  color: var(--texto-calido);
+}
+
+.cuerpo-unidad {
+  width: min(100%, 14.0625rem);
+  aspect-ratio: 3 / 4;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 12px 9px color-mix(in srgb, var(--color-fondo-profundo) 45%, transparent));
+  transition: filter var(--duracion-media);
+}
+
+.unidad:hover .cuerpo-unidad {
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--color-acento) 30%, transparent));
+}
+
+.nombre-unidad {
+  display: block;
+  min-width: 8.75rem;
+  padding: var(--espacio-2) 1.125rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-acento) 45%, transparent);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-fondo) 90%, transparent), transparent);
+  text-align: center;
+  font-family: var(--fuente-titulo);
+  font-size: 1.0625rem;
+}
+
+.nombre-unidad small {
+  display: block;
+  margin-top: 0.3125rem;
+  font-family: var(--fuente-texto);
+  font-size: 0.625rem;
+  color: var(--color-acento);
+}
+
+.unidad-vacia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-3);
+  width: 100%;
+  min-height: 18.75rem;
+  color: var(--texto-calido);
+}
+
+.unidad-vacia > span {
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-acento) 55%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-fondo-profundo) 56%, transparent);
+  font-size: 1.875rem;
+  font-weight: 300;
+  transition:
+    background var(--duracion-rapida),
+    border-color var(--duracion-rapida);
+}
+
+.unidad-vacia:hover > span {
+  border-color: var(--color-acento-hover);
+  background: var(--color-superficie-activa);
+}
+
+.unidad-vacia strong {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.unidad-vacia small {
+  font-size: 0.625rem;
+  color: var(--color-texto-tenue);
+}
+
+.instruccion-cuartel {
+  margin: var(--espacio-3) 0 0;
+  padding: 0 1.25rem 1.125rem;
+  text-align: center;
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+}
+
+/* ---------- Arsenal + panel ---------- */
+.operaciones {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21.875rem;
+  gap: var(--espacio-6);
+  align-items: start;
+  max-width: 94.375rem;
+  margin: auto;
+  padding: 2.625rem 4% var(--espacio-9);
+}
+
+.vista-formacion .titulo-arsenal h2 {
+  font-size: 2rem;
+  color: var(--texto-calido);
+}
+
+@media (max-width: 1250px) {
+  .operaciones {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: 1.375rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .operaciones {
+    grid-template-columns: 1fr;
+  }
+
+  .escenario-equipo {
+    min-height: 23.4375rem;
+  }
+
+  .puesto-unidad,
+  .unidad {
+    min-height: 16.875rem;
+  }
+
+  .cuerpo-unidad {
+    width: 11.25rem;
+    max-width: 100%;
+  }
+
+  .unidad-vacia {
+    min-height: 15.625rem;
+  }
+
+  .nombre-unidad {
+    width: 100%;
+    min-width: 0;
+    padding: var(--espacio-2);
+    font-size: 0.9375rem;
+  }
+
+  .unidades {
+    gap: var(--espacio-2);
+  }
+}
+
+@media (max-width: 600px) {
+  .cabecera-formacion > div {
+    display: block;
+  }
+
+  .unidades {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 26.25rem;
+  }
+
+  .escenario-leyenda {
+    font-size: 0.5rem;
+  }
+
+  .operaciones {
+    padding-top: var(--espacio-6);
+  }
+}

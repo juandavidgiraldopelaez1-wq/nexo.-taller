@@ -48,23 +48,6 @@
   gap: var(--espacio-6, 2rem);
   align-items: start;
 }
-.pendiente {
-  margin: var(--espacio-4, 1rem) 0;
-  padding: var(--espacio-5, 1.5rem);
-  border: 1px dashed var(--color-borde-fuerte, #6d897a);
-  border-radius: var(--radio-md, 8px);
-}
-.pendiente strong {
-  display: block;
-  font-size: var(--texto-sm, 0.8125rem);
-  letter-spacing: 0.04em;
-  color: var(--color-acento, #5b7d1f);
-}
-.pendiente p {
-  margin: var(--espacio-2, 0.5rem) 0 0;
-  line-height: 1.6;
-  max-width: 70ch;
-}
 .catalogo-heroes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));

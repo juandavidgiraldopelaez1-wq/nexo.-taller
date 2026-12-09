@@ -5,6 +5,8 @@ import "./globals.css";
 import "./esqueleto.css";
 import { Cabecera } from "../components/Cabecera";
 import { Proveedores } from "../components/Proveedores";
+import { API_NEXO } from "../lib/config";
+import styles from "./layout.module.css";
 
 // Paso 35: next/font descarga las fuentes en el build y las sirve desde el mismo dominio (sin pedirlas a Google
 // en cada visita). Cada una crea una variable CSS que globals.css usa en --nexo-fuente-texto y --nexo-fuente-titulo.
@@ -28,7 +30,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Cabecera />
           {children}
         </Proveedores>
-        <footer className="pie-app">NEXO · Reto 04 · Frontend Universidad de Caldas</footer>
+        <footer className={styles.pie}>
+          <span className={styles.marca}>NEXO</span>
+          <p>Reto 04 · Frontend Universidad de Caldas · Personajes originales</p>
+          <a href={API_NEXO} target="_blank" rel="noreferrer">
+            Explorar API ↗
+          </a>
+        </footer>
       </body>
     </html>
   );

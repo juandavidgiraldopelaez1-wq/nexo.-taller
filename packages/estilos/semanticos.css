@@ -17,6 +17,7 @@
   --color-foco: var(--nexo-lima-100);
   --color-peligro: var(--nexo-coral-400);
   --color-texto-peligro: var(--nexo-coral-200);
+  --color-navegacion-activa: var(--nexo-oro-300); /* enlace de la página actual, como en la referencia */
   --fuente-texto: var(--nexo-fuente-texto);
   --fuente-titulo: var(--nexo-fuente-titulo);
 }

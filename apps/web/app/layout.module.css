@@ -1,0 +1,28 @@
+/* Pie de página común, como en la referencia. Solo tokens. */
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-5);
+  padding: 1.875rem var(--margen-pagina);
+  border-top: 1px solid var(--color-borde);
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+}
+
+.pie p {
+  margin: 0;
+}
+
+.pie a:hover {
+  color: var(--color-acento);
+}
+
+.marca {
+  font-family: var(--fuente-titulo);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.0625em;
+  color: var(--color-texto);
+}

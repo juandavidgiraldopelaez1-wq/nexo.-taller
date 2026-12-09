@@ -3,7 +3,7 @@
 ## Producción
 
 - URL (HTTPS): https://nexo-taller-apps.vercel.app
-- Commit desplegado: `8dea029` (Merge pull request #28, rama `main`)
+- Commit desplegado: el último merge de `main` (cada merge despliega solo). Tras el ensayo de rollback Vercel había pausado la asignación automática; el 9 de diciembre de 2026 hice «Promote» del despliegue del PR #40 (`69e8a70`) y desde entonces cada merge vuelve a quedar en Production.
 - Plataforma: Vercel (plan Hobby, gratuito)
 
 ## Configuración
@@ -39,5 +39,5 @@ No hay tokens ni claves en Vercel: la sesión se crea en el navegador de cada pe
 ## Prueba de recorrido (Playwright)
 
 - `tests/e2e/recorrido.spec.ts` (de la docente, sin cambios): en su paso 4 hace `page.reload()` y luego `page.goto("/equipos")`. Como la sesión de NEXO vive solo en memoria (paso 19), la recarga cierra la sesión a propósito y la prueba no encuentra el campo «Nombre del equipo» ni la lista. No es un fallo de la app: es la consecuencia esperada de no guardar el token en `localStorage` ni en cookies.
-- `tests/e2e/recorrido-sin-recarga.spec.ts` (propia): el mismo flujo completo (ingresar, reclutar dos héroes, guardar, abrir Mis equipos y encontrar el equipo leído de `GET /equipos`, editar, eliminar con confirmación y salir) usando los enlaces de la interfaz, sin recargar. **Pasa.**
+- `tests/e2e/recorrido-sin-recarga.spec.ts` (propia): el mismo flujo completo (ingresar, reclutar dos héroes, guardar, abrir Mis equipos y encontrar el equipo leído de `GET /equipos`, editar, eliminar con confirmación y salir) usando los enlaces de la interfaz, sin recargar. **Pasa contra producción** (9 de diciembre de 2026, con una cuenta de prueba propia: `1 passed`).
 - Comando: `NEXO_URL=https://nexo-taller-apps.vercel.app NEXO_ALIAS=… NEXO_CLAVE=… npx playwright test`

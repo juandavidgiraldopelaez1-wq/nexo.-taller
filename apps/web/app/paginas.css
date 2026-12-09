@@ -194,6 +194,8 @@ textarea {
 }
 
 .tarjeta-acceso {
+  width: 100%;
+  max-width: 28rem;
   padding: var(--espacio-6);
   border: 1px solid var(--color-borde);
   border-radius: var(--radio-lg);
@@ -451,6 +453,11 @@ textarea {
   .vista-acceso {
     grid-template-columns: 1fr;
     gap: var(--espacio-5);
+  }
+
+  /* En una columna la tarjeta no se estira a todo el ancho. */
+  .tarjeta-acceso {
+    justify-self: start;
   }
 }
 

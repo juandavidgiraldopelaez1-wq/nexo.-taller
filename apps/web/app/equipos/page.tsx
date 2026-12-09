@@ -16,8 +16,8 @@ export default async function MisEquipos() {
       <p className="kicker">Operaciones guardadas</p>
       <h1>Mis equipos</h1>
       <GestionEquipos heroes={heroes} misiones={misiones} />
-      <Pendiente pasos={[21, 26]} titulo="Validación completa">
-        Valida cada equipo recibido con interpretarEquipo (paso 21) y normaliza los IDs de integrantes (paso 26).
+      <Pendiente pasos={[26]} titulo="Normalizar IDs">
+        Normaliza los IDs de integrantes de cada equipo recibido (paso 26).
       </Pendiente>
     </main>
   );

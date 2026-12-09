@@ -34,12 +34,21 @@ export async function pedirJSON(ruta: string, opciones: RequestInit = {}, token?
   return respuesta.json();
 }
 
+// La respuesta llegó con éxito (HTTP 2xx), pero no tiene la forma esperada.
+// No lleva status: así se distingue de un rechazo HTTP (ErrorApi) y de un fallo de red (TypeError de fetch).
+export class ErrorFormato extends Error {
+  constructor(mensaje = "Respuesta inválida") {
+    super(mensaje);
+    this.name = "ErrorFormato";
+  }
+}
+
 export function esObjeto(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === "object" && valor !== null;
 }
 
-// Validación mínima de un recurso de la API (equipo o asignación): un objeto con id numérico.
-// La validación completa de cada campo del equipo llega en el paso 21 (interpretarEquipo).
+// Validación mínima de un recurso de la API (por ejemplo, una asignación): un objeto con id numérico.
+// Los equipos se validan campo por campo con interpretarEquipo (lib/respuestaEquipo.ts).
 export function esRecurso(valor: unknown): valor is { id: number } {
   return esObjeto(valor) && typeof valor.id === "number";
 }

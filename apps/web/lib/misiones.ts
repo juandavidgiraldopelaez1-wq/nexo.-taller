@@ -1,6 +1,6 @@
 import { esquemaMision } from "@dominio/estado";
 import type { Mision } from "@dominio/tipos";
-import { esObjeto, pedirJSON } from "./http";
+import { ErrorFormato, esObjeto, pedirJSON } from "./http";
 
 export const ROLES_MISION = ["Vanguardia", "Control", "Soporte"] as const;
 
@@ -18,7 +18,7 @@ export type EntradaMision = {
 export async function publicarMision(token: string, datos: EntradaMision): Promise<Mision> {
   const respuesta = await pedirJSON("/misiones", { method: "POST", body: JSON.stringify(datos) }, token);
   const resultado = esquemaMision.safeParse(respuesta);
-  if (!resultado.success) throw new Error("Respuesta inválida");
+  if (!resultado.success) throw new ErrorFormato();
   return resultado.data;
 }
 

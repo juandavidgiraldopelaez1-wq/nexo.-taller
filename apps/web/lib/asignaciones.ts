@@ -1,17 +1,17 @@
-import { esListaDeRecursos, esRecurso, pedirJSON } from "./http";
+import { ErrorFormato, esListaDeRecursos, esRecurso, pedirJSON } from "./http";
 
 export type EntradaAsignacion = { equipoId: number; misionId: number };
 export type Asignacion = { id: number; usuarioId: number; equipoId: number; misionId: number };
 
 function comoAsignacion(datos: unknown): Asignacion {
-  if (!esRecurso(datos)) throw new Error("Respuesta inválida");
+  if (!esRecurso(datos)) throw new ErrorFormato();
   return datos as Asignacion;
 }
 
 // GET /asignaciones: array con las asignaciones de la cuenta.
 export async function listarAsignaciones(token: string): Promise<Asignacion[]> {
   const datos = await pedirJSON("/asignaciones", {}, token);
-  if (!esListaDeRecursos(datos)) throw new Error("Respuesta inválida");
+  if (!esListaDeRecursos(datos)) throw new ErrorFormato();
   return datos as Asignacion[];
 }
 

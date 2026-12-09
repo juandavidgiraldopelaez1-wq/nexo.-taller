@@ -16,9 +16,9 @@ import {
   reemplazarEquipo,
   type Equipo,
 } from "../lib/equipos";
+import { asignarEquipo } from "../lib/consultas";
 import {
   actualizarAsignacion,
-  crearAsignacion,
   eliminarAsignacion,
   listarAsignaciones,
   obtenerAsignacion,
@@ -257,9 +257,10 @@ export function GestionEquipos({ heroes, misiones }: Props) {
                     type="button"
                     onClick={() =>
                       void operar(async () => {
+                        // Mutación GraphQL asignarEquipo; al terminar, operar() vuelve a consultar la lista.
                         const misionId = misionElegida[equipo.id] ?? misiones[0].id;
-                        await crearAsignacion(token, { equipoId: equipo.id, misionId });
-                        return `Equipo asignado a ${nombreMision(misionId)}.`;
+                        const nueva = await asignarEquipo(token, { equipoId: equipo.id, misionId });
+                        return `Equipo asignado a ${nombreMision(misionId)} (asignación n.º ${nueva.id}).`;
                       }, "Ese equipo ya está asignado a esa misión.")
                     }
                   >

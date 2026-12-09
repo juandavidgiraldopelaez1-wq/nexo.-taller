@@ -10,6 +10,8 @@ import { useEquipo } from "./equipoContexto";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { NombreEquipo } from "./NombreEquipo";
 import { EstadoCatalogo } from "./EstadoCatalogo";
+import { calcularPotencia } from "./potenciaWasm";
+import { usePotenciaWasm } from "./usePotenciaWasm";
 
 type Props = {
   url: string;
@@ -21,6 +23,7 @@ export function Catalogo({ url, misionId, onCambiarMision }: Props) {
   const { carga, misiones, reintentar } = useCatalogo(url); // estado remoto
   const [filtros, setFiltros] = useState(() => leerFiltros(location.search)); // estado en la URL
   const { ids, despachar } = useEquipo(); // estado global (Context + reducer)
+  const calculadora = usePotenciaWasm(); // media de cada héroe con WebAssembly (o respaldo JS)
 
   // Cada cambio de filtro se escribe en la URL: se puede copiar el enlace y compartirlo.
   useEffect(() => {
@@ -37,6 +40,7 @@ export function Catalogo({ url, misionId, onCambiarMision }: Props) {
 
   const visibles = filtrarHeroes(heroes, filtros.nombre).filter(heroe => !filtros.rol || heroe.rol === filtros.rol);
   const resumen = resumirEquipo(equipo);
+  const potencia = calcularPotencia(equipo, calculadora.media); // suma de medias, redondeada al final
   const creditos = sumarCreditos(...equipo.map(heroe => heroe.coste));
   const completo = ids.length >= MAXIMO_INTEGRANTES;
   const mision = misiones.find(m => m.id === misionId);
@@ -85,8 +89,15 @@ export function Catalogo({ url, misionId, onCambiarMision }: Props) {
           Coste: <strong>{creditos}</strong> / {etiqueta.presupuesto} créditos
         </p>
         <p>
-          Potencia: <strong>{resumen.potencia}</strong>
+          Potencia: <strong>{potencia}</strong>
           {objetivo !== undefined && <> / {objetivo} mínima</>}
+        </p>
+        <p className="origen-potencia" aria-live="polite">
+          {calculadora.cargando
+            ? "Cargando potencia.wasm… (mientras tanto, cálculo en JavaScript)"
+            : calculadora.origen === "wasm"
+              ? "Potencia calculada con WebAssembly (potencia.wasm)."
+              : `Potencia calculada con JavaScript: no se pudo cargar potencia.wasm (${calculadora.error}).`}
         </p>
         <p>
           Roles: <strong>{resumen.roles.length > 0 ? resumen.roles.join(", ") : "ninguno"}</strong>
@@ -94,7 +105,7 @@ export function Catalogo({ url, misionId, onCambiarMision }: Props) {
         {evaluacion && (
           <ul className="requisitos">
             <li>{evaluacion.dentroDelPresupuesto ? "✅" : "❌"} Dentro del presupuesto</li>
-            <li>{evaluacion.alcanzaObjetivo ? "✅" : "❌"} Alcanza la potencia mínima</li>
+            <li>{objetivo !== undefined && potencia >= objetivo ? "✅" : "❌"} Alcanza la potencia mínima</li>
             <li>
               {evaluacion.cubreRoles
                 ? "✅ Cubre los roles"

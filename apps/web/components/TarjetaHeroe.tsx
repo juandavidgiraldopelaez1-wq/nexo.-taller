@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import type { Heroe } from "@dominio/tipos";
 import { ESTADISTICAS } from "@dominio/resumir";
 import { useEquipo } from "../context/equipo";
+import { recorteArte } from "../lib/arte";
 import { EnlaceHeroe, rutaHeroe } from "./EnlaceHeroe";
 import styles from "./TarjetaHeroe.module.css";
 
@@ -14,17 +14,8 @@ type Props = {
   variante?: "retrato" | "cuerpo";
 };
 
-// Recorta una ilustración de la hoja de sprites del héroe (columnas × filas) con background-size/position.
-export function recorteArte(heroe: Heroe, cuerpo = false): CSSProperties | undefined {
-  const { arte } = heroe;
-  const url = cuerpo ? (arte?.cuerpoCompleto ?? arte?.retrato) : arte?.retrato;
-  if (!arte || !url) return undefined;
-  return {
-    backgroundImage: `url(${url})`,
-    backgroundSize: `${arte.columnas * 100}% ${arte.filas * 100}%`,
-    backgroundPosition: `${(arte.columna / (arte.columnas - 1)) * 100}% ${(arte.fila / (arte.filas - 1)) * 100}%`,
-  };
-}
+// recorteArte vive en lib/arte.ts; se reexporta aquí para los componentes que ya lo importan desde la tarjeta.
+export { recorteArte };
 
 // Tarjeta de un héroe. Recibe los datos por props (no hace peticiones) y recluta o retira con el EquipoContext.
 // Paso 36: estilos en TarjetaHeroe.module.css, solo con tokens; dentro de .tema-formacion se vuelve dorada.

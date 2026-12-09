@@ -3,12 +3,16 @@ import { notFound } from "next/navigation";
 import { ESTADISTICAS } from "@dominio/resumir";
 import { obtenerHeroe } from "../../../lib/catalogo";
 import { ErrorApi } from "../../../lib/http";
+import { recorteArte } from "../../../lib/arte";
+import { BotonReclutar } from "../../../components/BotonReclutar";
+import "./expediente.css";
 
 type Props = {
   params: Promise<{ id: string }>;
 };
 
 // Expediente de un héroe. La ruta debe funcionar al abrirla o recargarla directamente.
+// Es un componente de servidor; solo el botón de reclutar corre en el cliente.
 export default async function ExpedienteHeroe({ params }: Props) {
   const { id } = await params;
   const numero = Number(id);
@@ -23,36 +27,79 @@ export default async function ExpedienteHeroe({ params }: Props) {
     if (error instanceof ErrorApi && error.status === 404) notFound(); // la API no tiene ese héroe
     throw error; // cualquier otro error lo muestra error.tsx con Reintentar
   }
-  const { arte } = heroe;
+  const cuerpo = recorteArte(heroe, true);
 
   return (
-    <main className="pagina">
-      <Link href="/catalogo">← Volver al catálogo</Link>
-      <article className="expediente">
-        {arte && (
-          <div
-            className="retrato"
-            role="img"
-            aria-label={heroe.nombre}
-            style={{
-              backgroundImage: `url(${arte.retrato})`,
-              backgroundSize: `${arte.columnas * 100}% ${arte.filas * 100}%`,
-              backgroundPosition: `${(arte.columna / (arte.columnas - 1)) * 100}% ${(arte.fila / (arte.filas - 1)) * 100}%`,
-            }}
-          />
-        )}
-        <p className="kicker">{heroe.rol}</p>
-        <h1>{heroe.nombre}</h1>
-        {heroe.poder && <p>Poder: {heroe.poder}</p>}
-        <p>{heroe.coste} créditos</p>
-        <dl className="estadisticas">
-          {ESTADISTICAS.map(({ clave, etiqueta }) => (
-            <div key={clave}>
-              <dt>{etiqueta}</dt>
-              <dd>{heroe[clave]}</dd>
+    <main className="pagina vista-expediente">
+      <Link href="/catalogo" className="volver">
+        ← Volver al catálogo
+      </Link>
+      <article className="expediente" aria-labelledby="nombre-heroe">
+        <p className="kicker">EXPEDIENTE / {heroe.rol}</p>
+        <div className="contenido-expediente">
+          <div className="escena-expediente">
+            <div className="halo-expediente" aria-hidden="true" />
+            <div className="orbita-expediente" aria-hidden="true" />
+            <div className="particulas-expediente" aria-hidden="true">
+              {[0, 1, 2, 3, 4, 5].map(i => (
+                <i key={i} style={{ "--particula": i } as React.CSSProperties} />
+              ))}
             </div>
-          ))}
-        </dl>
+            {cuerpo && (
+              <div className="figura-expediente">
+                <div
+                  className="cuerpo-expediente"
+                  role="img"
+                  aria-label={`${heroe.nombre}, cuerpo completo`}
+                  style={cuerpo}
+                />
+              </div>
+            )}
+            <span className="identificador-expediente">NEXO / {String(heroe.id).padStart(2, "0")}</span>
+          </div>
+
+          <div className="datos-expediente">
+            <h1 id="nombre-heroe">{heroe.nombre}</h1>
+            <p>
+              {heroe.nombre} protege los corredores de Ciudad Nexo. Su especialidad es {heroe.rol.toLowerCase()} y
+              coordina operaciones de rescate con su equipo.
+            </p>
+            <div className="poder-expediente">
+              <span>Poder</span>
+              <strong>{heroe.poder ?? "Sin registrar"}</strong>
+              <span>{heroe.coste} créditos</span>
+            </div>
+            <dl className="habilidades-expediente">
+              {ESTADISTICAS.map(({ clave, etiqueta }) => (
+                <div key={clave}>
+                  <div>
+                    <dt>{etiqueta}</dt>
+                    <dd>
+                      {heroe[clave]}
+                      <small> / 100</small>
+                    </dd>
+                  </div>
+                  <div
+                    className="riel-habilidad"
+                    role="meter"
+                    aria-label={etiqueta}
+                    aria-valuenow={heroe[clave]}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  >
+                    <span style={{ transform: `scaleX(${heroe[clave] / 100})` }} />
+                  </div>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+        <div className="acciones-expediente">
+          <Link href="/" className="enlace-mision">
+            Elegir una misión ↗
+          </Link>
+          <BotonReclutar id={heroe.id} />
+        </div>
       </article>
     </main>
   );

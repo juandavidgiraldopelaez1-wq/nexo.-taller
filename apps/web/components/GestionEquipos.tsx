@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import type { Heroe, Mision } from "@dominio/tipos";
 import { buscarHeroe } from "@dominio/resumir";
 import type { EstadoCarga } from "@dominio/estado";
+import { normalizarIds } from "@dominio/normalizarIds";
 import { useSesion } from "../context/sesion";
 import { useEquipo } from "../context/equipo";
 import { ErrorApi, ErrorFormato } from "../lib/http";
@@ -45,7 +47,8 @@ function describirError(error: unknown): string {
 // Después de cada cambio vuelve a consultar la API, porque el servidor recalcula coste, potencia y roles.
 export function GestionEquipos({ heroes, misiones }: Props) {
   const { sesion, limpiarSesion } = useSesion();
-  const { ids: formacionActual } = useEquipo();
+  const { ids: formacionActual, despachar } = useEquipo();
+  const router = useRouter();
   const [carga, setCarga] = useState<EstadoCarga<Datos>>({ estado: "cargando" });
   const [aviso, setAviso] = useState<Aviso>(null);
   const [editando, setEditando] = useState<number | null>(null);
@@ -97,6 +100,15 @@ export function GestionEquipos({ heroes, misiones }: Props) {
         setAviso({ tipo: "error", texto: describirError(error) });
       }
     }
+  };
+
+  // Carga un equipo guardado en la formación de la misión elegida. Los integrantes vienen de fuera
+  // (la API), así que se limpian con normalizarIds antes de pasarlos al reducer: solo enteros positivos, sin repetir.
+  const usarEnFormacion = (equipo: Equipo) => {
+    const ids = normalizarIds(equipo.integrantes);
+    despachar({ tipo: "vaciar" });
+    ids.forEach(id => despachar({ tipo: "añadir", id }));
+    router.push(`/formacion/${misionElegida[equipo.id] ?? misiones[0]?.id ?? 1}`);
   };
 
   if (!sesion || !token) {
@@ -230,6 +242,9 @@ export function GestionEquipos({ heroes, misiones }: Props) {
                       }
                     >
                       Reemplazar integrantes
+                    </button>
+                    <button type="button" onClick={() => usarEnFormacion(equipo)}>
+                      Usar en la formación
                     </button>
                     <button type="button" onClick={() => setPorEliminar(equipo)}>
                       Eliminar

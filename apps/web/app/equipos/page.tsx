@@ -14,6 +14,9 @@ export default async function MisEquipos() {
     <main className="pagina">
       <p className="kicker">Operaciones guardadas</p>
       <h1>Mis equipos</h1>
+      <p className="intro-pagina">
+        Tus escuadrones guardados en la API: edítalos, asígnalos a una misión o cárgalos de nuevo en la formación.
+      </p>
       <GestionEquipos heroes={heroes} misiones={misiones} />
     </main>
   );

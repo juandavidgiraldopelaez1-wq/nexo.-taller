@@ -16,8 +16,9 @@ export default function ErrorPagina({ error, retry }: Props) {
   }, [error]);
 
   return (
-    <main className="pagina">
+    <main className="pagina estado-pagina">
       <div role="alert">
+        <p className="kicker">Sin conexión con la central</p>
         <h1>No pudimos cargar esta página</h1>
         <p>La API de NEXO no respondió como esperábamos. Revisa tu conexión e inténtalo de nuevo.</p>
         <button type="button" className="boton-primario" onClick={() => retry()}>

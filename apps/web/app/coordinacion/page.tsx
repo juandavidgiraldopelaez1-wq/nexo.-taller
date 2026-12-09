@@ -13,6 +13,9 @@ export default async function Coordinacion() {
     <main className="pagina">
       <p className="kicker">Vista de coordinación</p>
       <h1>Publicar misión</h1>
+      <p className="intro-pagina">
+        Solo una cuenta coordinadora puede publicar misiones: la API responde 403 a cualquier otro rol.
+      </p>
       <PublicarMision lugares={lugares} />
     </main>
   );

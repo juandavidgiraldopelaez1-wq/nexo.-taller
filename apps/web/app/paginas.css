@@ -1,0 +1,468 @@
+/* Estilos comunes de las páginas internas (Mis equipos, Ingresar, Coordinación, Reglas, 404, error y carga).
+   Reemplaza al esqueleto de la profesora: todo con tokens y con el mismo lenguaje visual de la referencia. */
+
+/* Los controles no heredan la fuente por defecto: así usan DM Sans en toda la app, como en la referencia. */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+/* ---------- Contenedor y cabecera de página ---------- */
+.pagina {
+  max-width: var(--ancho-maximo);
+  min-height: 60vh;
+  margin: 0 auto;
+  padding: var(--espacio-6) var(--margen-pagina) var(--espacio-9);
+}
+
+.pagina h1 {
+  margin: var(--espacio-3) 0;
+  font-size: clamp(1.875rem, 4vw, 3rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.intro-pagina {
+  max-width: 40rem;
+  margin: 0 0 var(--espacio-6);
+  padding-bottom: var(--espacio-6);
+  border-bottom: 1px solid var(--color-borde);
+  font-size: var(--texto-sm);
+  line-height: 1.7;
+  color: var(--color-texto-tenue);
+}
+
+.volver {
+  display: inline-block;
+  margin-bottom: 1.75rem;
+  font-size: 0.75rem;
+  color: var(--color-texto-tenue);
+}
+
+.volver:hover {
+  color: var(--color-acento);
+}
+
+.pagina h2 {
+  margin: var(--espacio-7) 0 var(--espacio-5);
+  font-size: 1.75rem;
+}
+
+.pagina h2:first-child {
+  margin-top: 0;
+}
+
+/* ---------- Controles de formulario ---------- */
+.pagina label {
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+}
+
+.pagina input:not([type="checkbox"]),
+.pagina select {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: var(--espacio-2);
+  padding: 0 var(--espacio-3);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo-profundo);
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--color-texto);
+  transition:
+    border-color var(--duracion-rapida),
+    box-shadow var(--duracion-rapida);
+}
+
+.pagina input:not([type="checkbox"]):focus,
+.pagina select:focus {
+  border-color: var(--color-acento);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-acento) 10%, transparent);
+}
+
+.pagina input[aria-invalid="true"] {
+  border-color: var(--color-peligro);
+}
+
+.pagina input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--color-acento);
+}
+
+.campo {
+  display: grid;
+  gap: var(--espacio-1);
+  margin-bottom: var(--espacio-5);
+}
+
+.campo input,
+.campo select {
+  margin-top: var(--espacio-1);
+}
+
+.ayuda-campo {
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-xs);
+  line-height: 1.6;
+  color: var(--color-texto-tenue);
+}
+
+.error-campo {
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-xs);
+  color: var(--color-texto-peligro);
+}
+
+/* Botones secundarios (todos los que no son .boton-primario) */
+.pagina button:not(.boton-primario) {
+  padding: 0.625rem var(--espacio-4);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--color-texto);
+  cursor: pointer;
+  transition:
+    border-color var(--duracion-rapida),
+    color var(--duracion-rapida),
+    background var(--duracion-rapida);
+}
+
+.pagina button:not(.boton-primario):hover:not(:disabled) {
+  border-color: var(--color-acento);
+  color: var(--color-acento);
+}
+
+.pagina button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pagina .boton-primario {
+  cursor: pointer;
+}
+
+.pagina .boton-primario:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Mensajes de la API */
+.pagina [role="status"]:not(.estado-sesion):not(.carga-pagina),
+.pagina [role="alert"],
+.detalle-consulta {
+  margin: var(--espacio-4) 0;
+  padding: var(--espacio-3) var(--espacio-4);
+  border-radius: var(--radio-md);
+  background: color-mix(in srgb, var(--color-acento) 12%, var(--color-superficie));
+  font-size: var(--texto-sm);
+  line-height: 1.6;
+}
+
+.pagina [role="alert"] {
+  background: color-mix(in srgb, var(--color-peligro) 20%, var(--color-superficie));
+  color: var(--color-texto-peligro);
+}
+
+.pagina [role="alert"] button {
+  margin-top: var(--espacio-3);
+}
+
+.pagina p a,
+.pagina li a {
+  color: var(--color-acento);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Ingresar ---------- */
+.vista-acceso {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+  gap: var(--espacio-8);
+  align-items: start;
+}
+
+.vista-acceso .intro-pagina {
+  border-bottom: 0;
+}
+
+.tarjeta-acceso {
+  padding: var(--espacio-6);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+}
+
+.modo-acceso {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-1);
+  margin-bottom: var(--espacio-6);
+  padding: var(--espacio-1);
+  border-radius: var(--radio-pildora);
+  background: var(--color-fondo-profundo);
+}
+
+.pagina .modo-acceso button:not(.boton-primario) {
+  border: 0;
+  color: var(--color-texto-suave);
+}
+
+.pagina .modo-acceso button[aria-pressed="true"] {
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+  font-weight: 600;
+}
+
+.formulario-acceso .boton-primario,
+.formulario-mision .boton-primario {
+  width: 100%;
+  margin-top: var(--espacio-2);
+}
+
+.estado-sesion {
+  padding: var(--espacio-4);
+  border-radius: var(--radio-md);
+  background: color-mix(in srgb, var(--color-acento) 12%, var(--color-superficie));
+  font-size: var(--texto-sm);
+}
+
+/* ---------- Mis equipos ---------- */
+.buscar-equipo {
+  display: flex;
+  align-items: end;
+  gap: var(--espacio-3);
+  max-width: 28rem;
+  margin-bottom: var(--espacio-6);
+}
+
+.buscar-equipo label {
+  flex: 1;
+}
+
+.buscar-equipo button {
+  min-height: 2.75rem;
+}
+
+.lista-equipos,
+.lista-asignaciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: var(--espacio-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-equipos > li,
+.lista-asignaciones > li {
+  padding: var(--espacio-5);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+  transition: border-color var(--duracion-rapida);
+}
+
+.lista-equipos > li:hover,
+.lista-asignaciones > li:hover {
+  border-color: var(--color-borde-fuerte);
+}
+
+.lista-equipos h3 {
+  margin: 0 0 var(--espacio-3);
+  font-size: var(--texto-lg);
+}
+
+.lista-equipos p,
+.lista-asignaciones p {
+  margin: var(--espacio-1) 0;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+}
+
+.lista-asignaciones > li > p:first-child {
+  font-family: var(--fuente-titulo);
+  font-size: 1.125rem;
+  color: var(--color-texto);
+}
+
+.acciones,
+.asignar,
+.lista-equipos form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--espacio-2);
+  margin-top: var(--espacio-4);
+  padding-top: var(--espacio-4);
+  border-top: 1px solid var(--color-borde);
+}
+
+.asignar label,
+.acciones label,
+.lista-equipos form label {
+  flex: 1 1 12rem;
+}
+
+.confirmacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin-top: var(--espacio-4);
+  padding: var(--espacio-4);
+  border: 1px solid var(--color-peligro);
+  border-radius: var(--radio-md);
+  background: color-mix(in srgb, var(--color-peligro) 12%, var(--color-superficie));
+}
+
+.confirmacion p {
+  flex-basis: 100%;
+  margin: 0 0 var(--espacio-2);
+  color: var(--color-texto);
+}
+
+/* ---------- Coordinación ---------- */
+.formulario-mision {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--espacio-5);
+  max-width: 48rem;
+  padding: var(--espacio-6);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+}
+
+.formulario-mision > :not(.campo),
+.formulario-mision > fieldset {
+  grid-column: 1 / -1;
+}
+
+.formulario-mision fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3) var(--espacio-5);
+  margin: 0 0 var(--espacio-5);
+  padding: var(--espacio-4);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+}
+
+.formulario-mision legend {
+  padding: 0 var(--espacio-2);
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+}
+
+.formulario-mision fieldset label {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  color: var(--color-texto);
+}
+
+/* ---------- Reglas ---------- */
+.lista-reglas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--espacio-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: regla;
+}
+
+.lista-reglas li {
+  padding: var(--espacio-5);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+  font-size: var(--texto-sm);
+  line-height: 1.7;
+  color: var(--color-texto-suave);
+  counter-increment: regla;
+}
+
+.lista-reglas li::before {
+  content: "0" counter(regla);
+  display: block;
+  margin-bottom: var(--espacio-3);
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+  color: var(--color-acento);
+}
+
+/* ---------- Estados de página (404, error, carga) ---------- */
+.estado-pagina {
+  display: grid;
+  place-content: center;
+  justify-items: start;
+  min-height: 60vh;
+}
+
+.estado-pagina h1 {
+  margin: var(--espacio-3) 0;
+  font-size: clamp(1.875rem, 4vw, 3rem);
+}
+
+.estado-pagina p {
+  max-width: 34rem;
+  color: var(--color-texto-tenue);
+}
+
+.estado-pagina [role="alert"] {
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+}
+
+.carga-pagina {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-4);
+}
+
+.carga-pagina::before {
+  content: "";
+  width: 1.875rem;
+  height: 1.875rem;
+  border: 2px solid var(--color-borde);
+  border-top-color: var(--color-acento);
+  border-radius: 50%;
+  animation: girar 0.9s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 900px) {
+  .vista-acceso {
+    grid-template-columns: 1fr;
+    gap: var(--espacio-5);
+  }
+}
+
+@media (max-width: 700px) {
+  .formulario-mision {
+    grid-template-columns: 1fr;
+    padding: var(--espacio-5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carga-pagina::before {
+    animation-duration: 3s;
+  }
+}

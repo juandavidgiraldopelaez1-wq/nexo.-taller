@@ -1,22 +1,25 @@
 # Despliegue de NEXO
 
 ## Producción
+
 - URL (HTTPS): https://nexo-taller-apps.vercel.app
-- Commit desplegado: `bf55595` (Merge pull request #27, rama `main`)
+- Commit desplegado: `8dea029` (Merge pull request #28, rama `main`)
 - Plataforma: Vercel (plan Hobby, gratuito)
 
 ## Configuración
-| Opción | Valor |
-| --- | --- |
-| Root Directory | `apps/web` |
-| Framework | Next.js (detectado por Vercel) |
-| Include files outside the root directory | Activado (la app importa `packages/dominio`) |
-| Install Command | `npm install --prefix ../.. && npm install` (primero la raíz, luego `apps/web`) |
-| Variable de entorno | `NEXT_PUBLIC_NEXO_API` = `https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2` (URL pública de la API v2, no es un secreto) |
+
+| Opción                                   | Valor                                                                                                                        |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Root Directory                           | `apps/web`                                                                                                                   |
+| Framework                                | Next.js (detectado por Vercel)                                                                                               |
+| Include files outside the root directory | Activado (la app importa `packages/dominio`)                                                                                 |
+| Install Command                          | `npm install --prefix ../.. && npm install` (primero la raíz, luego `apps/web`)                                              |
+| Variable de entorno                      | `NEXT_PUBLIC_NEXO_API` = `https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2` (URL pública de la API v2, no es un secreto) |
 
 No hay tokens ni claves en Vercel: la sesión se crea en el navegador de cada persona y el token vive solo en memoria.
 
 ## Comprobación (8 de diciembre de 2026)
+
 - `npx tsx scripts/verificar.ts https://nexo-taller-apps.vercel.app`:
   - Frontend `/catalogo` → **200**
   - API `/salud` → **200**
@@ -27,10 +30,12 @@ No hay tokens ni claves en Vercel: la sesión se crea en el navegador de cada pe
 - La rama `main` exige el check `verificar` (CI del paso 27) antes de mergear, así que solo se despliega código que pasó lint, tipos, pruebas y build.
 
 ## Ensayo de rollback
-- Fecha: __
-- Volví del commit __ al commit __ con «Promote to Production» / «Instant Rollback».
-- Tiempo hasta que la URL mostró la versión anterior: __ segundos.
-- Luego volví a promover el commit __ como producción.
+
+- Fecha: 8 de diciembre de 2026
+- Volví del commit `8dea029` (PR #28) al commit `bf55595` (PR #27) con «Instant Rollback», con el motivo «Ensayo de rollback del paso 28 (taller NEXO)».
+- Tiempo hasta que la URL mostró la versión anterior: menos de 4 segundos (Vercel no reconstruye: solo reasigna el dominio `nexo-taller-apps.vercel.app` a un despliegue que ya existe).
+- Luego volví a dejar el commit `8dea029` como producción, también en menos de 4 segundos.
 
 ## Prueba de recorrido (Playwright)
+
 Pendiente para el final del taller. Ver la nota sobre `page.goto` y el token en memoria en `docs/evidencias.md`.

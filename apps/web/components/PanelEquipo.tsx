@@ -8,10 +8,10 @@ import type { Heroe, Mision } from "@dominio/tipos";
 import { buscarHeroe, evaluarMision } from "@dominio/resumir";
 import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
+import { asignarEquipo, type AsignacionGraphql } from "../lib/consultas";
 import { crearEquipo, type Equipo } from "../lib/equipos";
 import { formularioEquipoSchema, type DatosEquipo, type ValoresFormularioEquipo } from "../lib/formulario";
 import { ErrorApi, ErrorFormato } from "../lib/http";
-import { Pendiente } from "./Pendiente";
 
 type Props = {
   mision: Mision;
@@ -25,6 +25,9 @@ export function PanelEquipo({ mision, heroes }: Props) {
   const { ids, despachar } = useEquipo();
   const { sesion, limpiarSesion } = useSesion();
   const [guardado, setGuardado] = useState<Equipo | null>(null);
+  const [asignando, setAsignando] = useState(false);
+  const [asignacion, setAsignacion] = useState<AsignacionGraphql | null>(null);
+  const [errorAsignar, setErrorAsignar] = useState<string | null>(null);
 
   const {
     register,
@@ -60,6 +63,8 @@ export function PanelEquipo({ mision, heroes }: Props) {
   const guardar = async (datos: DatosEquipo) => {
     if (!sesion) return;
     setGuardado(null);
+    setAsignacion(null);
+    setErrorAsignar(null);
     try {
       const equipo = await crearEquipo(sesion.token, datos);
       setGuardado(equipo);
@@ -79,6 +84,39 @@ export function PanelEquipo({ mision, heroes }: Props) {
       } else {
         setError("root.servidor", { message: "Sin conexión con la API. Revisa tu red y vuelve a intentar." });
       }
+    }
+  };
+
+  // El equipo guardado cumple la misión según las cifras que calculó el servidor (coste, potencia y roles).
+  const guardadoCumple =
+    guardado !== null &&
+    guardado.coste <= mision.presupuesto &&
+    guardado.potencia >= mision.objetivo &&
+    mision.rolesRequeridos.every(rol => guardado.roles.includes(rol));
+
+  // Mutación GraphQL asignarEquipo con el token. Los errores de GraphQL llegan con su status (401, 409, 400…)
+  // y se muestran; el botón queda disponible para reintentar.
+  const asignar = async () => {
+    if (!sesion || !guardado || asignando) return;
+    setAsignando(true);
+    setErrorAsignar(null);
+    try {
+      setAsignacion(await asignarEquipo(sesion.token, { equipoId: guardado.id, misionId: mision.id }));
+    } catch (error) {
+      if (error instanceof ErrorApi && error.status === 401) {
+        limpiarSesion();
+        setErrorAsignar("Tu sesión venció. Ingresa de nuevo para asignar.");
+      } else if (error instanceof ErrorApi && error.status === 409) {
+        setErrorAsignar(`Ese equipo ya está asignado a esta misión (409: ${error.message}).`);
+      } else if (error instanceof ErrorApi) {
+        setErrorAsignar(`GraphQL rechazó la asignación (${error.status}): ${error.message}`);
+      } else if (error instanceof ErrorFormato) {
+        setErrorAsignar("La respuesta de GraphQL no tiene la forma esperada.");
+      } else {
+        setErrorAsignar("Sin conexión con la API. Revisa tu red y vuelve a intentar.");
+      }
+    } finally {
+      setAsignando(false);
     }
   };
 
@@ -206,6 +244,26 @@ export function PanelEquipo({ mision, heroes }: Props) {
               </p>
             )}
             {errors.root?.servidor && <p role="alert">{errors.root.servidor.message}</p>}
+            {guardado && (
+              <div className="asignar-mision">
+                <button type="button" onClick={() => void asignar()} disabled={!guardadoCumple || asignando || asignacion !== null}>
+                  {asignando ? "Asignando…" : "Asignar a esta misión"}
+                </button>
+                {!guardadoCumple && (
+                  <p role="note">
+                    «{guardado.nombre}» no cumple esta misión (presupuesto, potencia o roles). Ajusta la formación y
+                    guarda otro equipo para asignarlo.
+                  </p>
+                )}
+                {asignacion && (
+                  <p role="status">
+                    Equipo asignado a {mision.nombre} (asignación n.º {asignacion.id}).{" "}
+                    <Link href="/equipos">Ver en Mis equipos</Link>
+                  </p>
+                )}
+                {errorAsignar && <p role="alert">{errorAsignar}</p>}
+              </div>
+            )}
           </>
         ) : (
           <p>
@@ -213,10 +271,6 @@ export function PanelEquipo({ mision, heroes }: Props) {
           </p>
         )}
       </form>
-
-      <Pendiente pasos={[22]} titulo="Asignar a la misión">
-        Asigna el equipo guardado a esta misión con asignarEquipo por GraphQL (paso 22).
-      </Pendiente>
     </aside>
   );
 }

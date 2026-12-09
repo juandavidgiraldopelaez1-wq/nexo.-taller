@@ -24,5 +24,3 @@ export function validarMision(mision: DatosMision): ErrorMision[] {
 
   return errores;
 }
-
-antes de hacer esObjeto, seguro que sí funciona correctamente para que el ejercicio quede bien hecho? no solo lo que pegue en la pagina si no también mi proyecto

@@ -5,28 +5,36 @@ import { useState, type FormEvent } from "react";
 import { useSesion } from "../context/sesion";
 import { ErrorApi, ErrorFormato } from "../lib/http";
 import { publicarMision, ROLES_MISION, type Lugar } from "../lib/misiones";
+import { validarMision, type ErrorMision } from "@dominio/validarMision";
 
 type Props = { lugares: Lugar[] };
 type Errores = Partial<Record<"nombre" | "lugarId" | "presupuesto" | "objetivo" | "rolesRequeridos", string>>;
 type Aviso = { tipo: "exito" | "error"; texto: string } | null;
 
-// Reglas de la API para una misión nueva, revisadas antes de enviar.
+
+const MENSAJES: Record<ErrorMision, [keyof Errores, string]> = {
+  NOMBRE: ["nombre", "El nombre no puede quedar vacío (NOMBRE)."],
+  PRESUPUESTO: ["presupuesto", "El presupuesto es un entero de 1 a 1000 (PRESUPUESTO)."],
+  OBJETIVO: ["objetivo", "El objetivo es un entero de 1 a 400 (OBJETIVO)."],
+  ROLES: ["rolesRequeridos", "Usa solo Vanguardia, Control o Soporte, sin repetir (ROLES)."],
+};
+
+
 function validar(nombre: string, presupuesto: number, objetivo: number, roles: string[], lugarId: number): Errores {
   const errores: Errores = {};
-  if (nombre.length < 3 || nombre.length > 60) errores.nombre = "El nombre debe tener de 3 a 60 caracteres.";
+  for (const codigo of validarMision({ nombre, presupuesto, objetivo, rolesRequeridos: roles })) {
+    const [campo, mensaje] = MENSAJES[codigo];
+    errores[campo] = mensaje;
+  }
+  if (!errores.nombre && (nombre.length < 3 || nombre.length > 60)) {
+    errores.nombre = "El nombre debe tener de 3 a 60 caracteres.";
+  }
   if (!Number.isInteger(lugarId) || lugarId < 1) errores.lugarId = "Elige un lugar.";
-  if (!Number.isInteger(presupuesto) || presupuesto < 1 || presupuesto > 1000) {
-    errores.presupuesto = "El presupuesto es un entero de 1 a 1000.";
-  }
-  if (!Number.isInteger(objetivo) || objetivo < 1 || objetivo > 400) {
-    errores.objetivo = "El objetivo es un entero de 1 a 400.";
-  }
-  if (roles.length === 0) errores.rolesRequeridos = "Marca al menos un rol.";
+  if (!errores.rolesRequeridos && roles.length === 0) errores.rolesRequeridos = "Marca al menos un rol.";
   return errores;
 }
 
-// Vista de coordinación: publica una misión con POST /misiones.
-// El formulario también se muestra a un operador para comprobar que la API lo rechaza con 403.
+
 export function PublicarMision({ lugares }: Props) {
   const { sesion, limpiarSesion } = useSesion();
   const [nombre, setNombre] = useState("");

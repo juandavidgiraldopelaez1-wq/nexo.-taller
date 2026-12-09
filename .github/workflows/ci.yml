@@ -1,0 +1,56 @@
+# Calidad: se ejecuta en cada push y en cada pull request.
+# Si un paso falla, los siguientes no se ejecutan y el check queda en rojo.
+name: Calidad
+
+on: [push, pull_request]
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v5
+
+      - name: Instalar Node 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/web/package-lock.json
+            labs/signals/package-lock.json
+
+      # Raiz: laboratorio Vite, dominio y pruebas
+      - name: Instalar dependencias (raiz)
+        run: npm ci
+      - name: Lint (raiz)
+        run: npm run lint
+      - name: Tipos (raiz)
+        run: npm run typecheck
+      - name: Pruebas (raiz)
+        run: npm test -- --run
+      - name: Build del laboratorio Vite
+        run: npm run build
+
+      # App Next.js
+      - name: Instalar dependencias (apps/web)
+        working-directory: apps/web
+        run: npm ci
+      - name: Lint (apps/web)
+        working-directory: apps/web
+        run: npm run lint
+      - name: Build (apps/web)
+        working-directory: apps/web
+        run: npm run build
+
+      # Laboratorio de signals
+      - name: Instalar dependencias (labs/signals)
+        working-directory: labs/signals
+        run: npm ci
+      - name: Lint (labs/signals)
+        working-directory: labs/signals
+        run: npm run lint
+      - name: Build (labs/signals)
+        working-directory: labs/signals
+        run: npm run build

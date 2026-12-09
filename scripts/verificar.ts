@@ -14,4 +14,6 @@ const resultado = await comprobarPublicacion(frontend, api);
 console.log(`Frontend ${frontend}/catalogo → ${resultado.frontend ?? "sin respuesta (red)"}`);
 console.log(`API ${api}/salud → ${resultado.api ?? "sin respuesta (red)"}`);
 console.log(resultado.lista ? "✅ Publicación lista" : "❌ La publicación no está lista");
-process.exit(resultado.lista ? 0 : 1);
+// exitCode en vez de process.exit(): Node termina solo cuando fetch cerró sus conexiones
+// (process.exit en Windows puede cortar ese cierre y mostrar "Assertion failed").
+process.exitCode = resultado.lista ? 0 : 1;

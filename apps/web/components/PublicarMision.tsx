@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useSesion } from "../context/sesion";
-import { ErrorApi } from "../lib/http";
+import { ErrorApi, ErrorFormato } from "../lib/http";
 import { publicarMision, ROLES_MISION, type Lugar } from "../lib/misiones";
 
 type Props = { lugares: Lugar[] };
@@ -77,6 +77,8 @@ export function PublicarMision({ lugares }: Props) {
         limpiarSesion("Tu sesión venció. Ingresa de nuevo.");
       } else if (error instanceof ErrorApi) {
         setAviso({ tipo: "error", texto: `La API rechazó la misión (${error.status}): ${error.message}` });
+      } else if (error instanceof ErrorFormato) {
+        setAviso({ tipo: "error", texto: "La API respondió con un formato inesperado (Respuesta inválida)." });
       } else {
         setAviso({ tipo: "error", texto: "Sin conexión con la API. Revisa tu red y vuelve a intentar." });
       }

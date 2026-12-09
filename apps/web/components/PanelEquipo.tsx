@@ -10,7 +10,7 @@ import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
 import { crearEquipo, type Equipo } from "../lib/equipos";
 import { formularioEquipoSchema, type DatosEquipo, type ValoresFormularioEquipo } from "../lib/formulario";
-import { ErrorApi } from "../lib/http";
+import { ErrorApi, ErrorFormato } from "../lib/http";
 import { Pendiente } from "./Pendiente";
 
 type Props = {
@@ -71,8 +71,11 @@ export function PanelEquipo({ mision, heroes }: Props) {
       } else if (error instanceof ErrorApi) {
         // Errores de validación o de reglas del servidor (400, 409…): se muestran con su mensaje.
         setError("root.servidor", { message: `La API rechazó el equipo (${error.status}): ${error.message}` });
-      } else if (error instanceof Error && error.message === "Respuesta inválida") {
-        setError("root.servidor", { message: "La API respondió con un formato inesperado." });
+      } else if (error instanceof ErrorFormato) {
+        // interpretarEquipo rechazó el JSON: no se renderiza un equipo que no cumple el tipo Equipo.
+        setError("root.servidor", {
+          message: "La API respondió, pero el equipo no tiene la forma esperada (Respuesta inválida).",
+        });
       } else {
         setError("root.servidor", { message: "Sin conexión con la API. Revisa tu red y vuelve a intentar." });
       }
@@ -211,9 +214,8 @@ export function PanelEquipo({ mision, heroes }: Props) {
         )}
       </form>
 
-      <Pendiente pasos={[21, 22]} titulo="Interpretar y asignar">
-        Interpreta la respuesta con interpretarEquipo (paso 21) y asigna el equipo a la misión con asignarEquipo por
-        GraphQL (paso 22).
+      <Pendiente pasos={[22]} titulo="Asignar a la misión">
+        Asigna el equipo guardado a esta misión con asignarEquipo por GraphQL (paso 22).
       </Pendiente>
     </aside>
   );

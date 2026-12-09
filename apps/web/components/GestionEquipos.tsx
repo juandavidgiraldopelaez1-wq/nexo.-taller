@@ -7,7 +7,7 @@ import { buscarHeroe } from "@dominio/resumir";
 import type { EstadoCarga } from "@dominio/estado";
 import { useSesion } from "../context/sesion";
 import { useEquipo } from "../context/equipo";
-import { ErrorApi } from "../lib/http";
+import { ErrorApi, ErrorFormato } from "../lib/http";
 import {
   actualizarEquipo,
   eliminarEquipo,
@@ -33,6 +33,13 @@ type Props = {
 
 type Datos = { equipos: Equipo[]; asignaciones: Asignacion[] };
 type Aviso = { tipo: "exito" | "error"; texto: string } | null;
+
+// Distingue los tres tipos de fallo: rechazo HTTP (con status), formato inválido y red.
+function describirError(error: unknown): string {
+  if (error instanceof ErrorApi) return `La API rechazó la operación (${error.status}): ${error.message}`;
+  if (error instanceof ErrorFormato) return "La API respondió con un formato inesperado (Respuesta inválida).";
+  return "Sin conexión con la API. Revisa tu red y vuelve a intentar.";
+}
 
 // Mis equipos: lee, edita y elimina equipos y asignaciones guardados en la API.
 // Después de cada cambio vuelve a consultar la API, porque el servidor recalcula coste, potencia y roles.
@@ -60,7 +67,7 @@ export function GestionEquipos({ heroes, misiones }: Props) {
       setCarga({ estado: "listo", datos: { equipos, asignaciones } });
     } catch (error) {
       if (error instanceof ErrorApi && error.status === 401) limpiarSesion();
-      setCarga({ estado: "error", mensaje: error instanceof Error ? error.message : "No se pudo cargar" });
+      setCarga({ estado: "error", mensaje: describirError(error) });
     }
   }, [token, limpiarSesion]);
 
@@ -87,7 +94,7 @@ export function GestionEquipos({ heroes, misiones }: Props) {
       } else if (error instanceof ErrorApi && error.status === 404) {
         setAviso({ tipo: "error", texto: "No encontrado: el recurso ya no existe o no es tuyo." });
       } else {
-        setAviso({ tipo: "error", texto: error instanceof Error ? error.message : "Ocurrió un error" });
+        setAviso({ tipo: "error", texto: describirError(error) });
       }
     }
   };

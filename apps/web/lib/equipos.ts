@@ -1,28 +1,22 @@
-import { esListaDeRecursos, esRecurso, pedirJSON } from "./http";
+import { ErrorFormato, pedirJSON } from "./http";
+import { esEquipo, interpretarEquipo, type Equipo } from "./respuestaEquipo";
 
+export type { Equipo };
 export type EntradaEquipo = { nombre: string; integrantes: number[] };
 
-export type Equipo = {
-  id: number;
-  usuarioId: number;
-  nombre: string;
-  integrantes: number[];
-  coste: number;
-  potencia: number;
-  roles: string[];
-};
-
-// Revisa la forma básica antes de usar la respuesta; si no cuadra, "Respuesta inválida".
+// Cada respuesta se interpreta antes de usarla: si no cumple el tipo Equipo campo por campo,
+// se lanza ErrorFormato ("Respuesta inválida") y la pantalla no renderiza datos incorrectos.
 function comoEquipo(datos: unknown): Equipo {
-  if (!esRecurso(datos)) throw new Error("Respuesta inválida");
-  return datos as Equipo;
+  const resultado = interpretarEquipo(datos);
+  if (!resultado.ok) throw new ErrorFormato(resultado.error);
+  return resultado.equipo;
 }
 
-// GET /equipos: lista de equipos de la cuenta (un array, no una página).
+// GET /equipos: lista de equipos de la cuenta (un array, no una página). Cada elemento debe ser un Equipo válido.
 export async function listarEquipos(token: string): Promise<Equipo[]> {
   const datos = await pedirJSON("/equipos", {}, token);
-  if (!esListaDeRecursos(datos)) throw new Error("Respuesta inválida");
-  return datos as Equipo[];
+  if (!Array.isArray(datos) || !datos.every(esEquipo)) throw new ErrorFormato();
+  return datos;
 }
 
 // GET /equipos/{id}: un equipo propio. Uno ajeno o inexistente responde 404.

@@ -31,12 +31,12 @@ export function App() {
     <EquipoProvider>
       <main>
         <header>
-          <p>RETO 04 / MI LABORATORIO</p>
+          <p className="kicker">RETO 04 / MI LABORATORIO</p>
           <h1>NEXO</h1>
           <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
         </header>
 
-        <section className="panel" aria-labelledby="titulo-estados">
+        <section className="panel superficie" aria-labelledby="titulo-estados">
           <h2 id="titulo-estados">Estados del catálogo</h2>
           <label className="buscador">
             Ver estado
@@ -59,7 +59,7 @@ export function App() {
 
         <button
           type="button"
-          className="alternar"
+          className="boton-primario alternar"
           aria-expanded={mostrarCatalogo}
           onClick={() => setMostrarCatalogo(visible => !visible)}
         >

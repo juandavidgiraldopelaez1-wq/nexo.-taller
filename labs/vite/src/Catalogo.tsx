@@ -63,7 +63,7 @@ export function Catalogo({ url, misionId, onCambiarMision }: Props) {
 
   return (
     <>
-      <section className="panel" aria-label="Resumen del equipo">
+      <section className="panel superficie" aria-label="Resumen del equipo">
         <label className="buscador">
           Misión
           <select

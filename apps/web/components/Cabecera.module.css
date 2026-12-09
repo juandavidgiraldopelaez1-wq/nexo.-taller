@@ -1,0 +1,95 @@
+/* Cabecera fija de 90px como en la referencia: marca, navegación y sesión. Solo tokens. */
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-5);
+  height: 5.625rem;
+  max-width: var(--ancho-maximo);
+  margin: auto;
+  padding: 0 var(--margen-pagina);
+}
+
+.marca {
+  font-family: var(--fuente-titulo);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.0625em;
+}
+
+.marca span {
+  display: block;
+  margin-top: 0.125rem;
+  font-family: var(--fuente-texto);
+  font-size: 0.5625rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-6);
+  font-size: var(--texto-sm);
+}
+
+.nav a {
+  transition: color var(--duracion-rapida);
+}
+
+.nav a:hover {
+  color: var(--color-acento-hover);
+}
+
+.nav a[aria-current="page"] {
+  color: var(--color-navegacion-activa);
+}
+
+.sesion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: end;
+  gap: var(--espacio-4);
+}
+
+.usuario {
+  font-size: var(--texto-xs);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-acento);
+}
+
+.boton {
+  padding: var(--espacio-3) var(--espacio-5);
+  font-size: var(--texto-sm);
+}
+
+.error {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--texto-xs);
+  color: var(--color-texto-peligro);
+}
+
+@media (max-width: 700px) {
+  .cabecera {
+    height: auto;
+    flex-wrap: wrap;
+    padding-block: var(--espacio-4);
+  }
+
+  .marca {
+    font-size: 1.625rem;
+  }
+
+  .marca span {
+    font-size: 0.4375rem;
+  }
+
+  .nav {
+    gap: var(--espacio-4);
+    font-size: var(--texto-xs);
+  }
+}

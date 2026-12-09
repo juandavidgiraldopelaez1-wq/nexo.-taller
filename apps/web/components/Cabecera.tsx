@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useSesion } from "../context/sesion";
 import { useEquipo } from "../context/equipo";
 import { ErrorApi } from "../lib/http";
+import styles from "./Cabecera.module.css";
 
 const enlaces = [
   { href: "/", texto: "Campaña" },
@@ -43,11 +44,11 @@ export function Cabecera() {
   };
 
   return (
-    <header className="cabecera-app">
-      <Link href="/" className="marca">
-        NEXO
+    <header className={styles.cabecera}>
+      <Link href="/" className={styles.marca}>
+        NEXO<span>OPERATIONS NETWORK</span>
       </Link>
-      <nav aria-label="Principal">
+      <nav aria-label="Principal" className={styles.nav}>
         {enlaces.map(enlace => (
           <Link key={enlace.href} href={enlace.href} aria-current={actual(enlace.href)}>
             {enlace.texto}
@@ -61,25 +62,29 @@ export function Cabecera() {
         )}
       </nav>
       {sesion ? (
-        <div className="sesion-app">
-          <span>
+        <div className={styles.sesion}>
+          <span className={styles.usuario}>
             {sesion.usuario.usuario} · {sesion.usuario.rol}
           </span>
           <button
             type="button"
-            className="boton-primario"
+            className={`boton-primario ${styles.boton}`}
             onClick={() => void manejarSalir()}
             disabled={saliendo}
             aria-busy={saliendo}
           >
             {saliendo ? "Saliendo…" : "Salir"}
           </button>
-          {errorSalir && <p role="alert">{errorSalir}</p>}
+          {errorSalir && (
+            <p role="alert" className={styles.error}>
+              {errorSalir}
+            </p>
+          )}
         </div>
       ) : (
         <Link
           href={ruta === "/ingresar" ? "/ingresar" : `/ingresar?volver=${encodeURIComponent(ruta)}`}
-          className="boton-primario"
+          className={`boton-primario ${styles.boton}`}
         >
           Ingresar
         </Link>

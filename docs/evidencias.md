@@ -108,6 +108,7 @@ Pendiente: Ninguno.
 Archivo y símbolo: `tests/equipo.contrato.ts` · `probarReducer` (configuración en `vitest.config.ts`)
 Prueba o captura: `npm test` pasa; `tests/equipo.test.ts` (describe «probarReducer distingue reducers con errores») demuestra que la prueba detecta reducers rotos.
 Qué aprendí: Aprendí a realizar pruebas automatizadas para comprobar el funcionamiento de las funcionalidades y detectar errores antes de entregar el proyecto.
+Prueba de recorrido: `tests/e2e/recorrido-sin-recarga.spec.ts` (propia) recorre ingresar → reclutar → guardar → Mis equipos → editar → eliminar → salir sin recargar y pasa. La de la docente (`tests/e2e/recorrido.spec.ts`, sin cambios) recarga en su paso 4 y pierde la sesión, que vive solo en memoria por decisión del paso 19; el detalle está en `docs/despliegue.md`.
 Pendiente: Ninguno.
 
 ## Paso 15 · Módulo 4 · Meta-frameworks

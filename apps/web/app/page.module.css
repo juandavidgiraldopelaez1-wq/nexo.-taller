@@ -1,0 +1,367 @@
+/* Campaña (portada, cinta y misiones). Portado de la referencia NEXO usando solo tokens:
+   los tonos intermedios se mezclan con color-mix() a partir de un token, nunca con un color escrito a mano. */
+
+/* ---------- Portada ---------- */
+.portada {
+  position: relative;
+  isolation: isolate;
+  min-height: 38.75rem;
+  max-width: var(--ancho-maximo);
+  margin: auto;
+  overflow: hidden;
+}
+
+.portada > img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 44%;
+}
+
+/* Degradado de izquierda a derecha para que el texto se lea sobre la imagen. */
+.portada::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-fondo-profundo) 85%, transparent), transparent 75%);
+}
+
+.texto {
+  position: relative;
+  max-width: 40rem;
+  padding: 4.25rem var(--margen-pagina) 5.625rem;
+}
+
+.texto h1 {
+  margin: var(--espacio-5) 0;
+  line-height: 0.99;
+  letter-spacing: -0.05em;
+}
+
+.texto h1 em {
+  font-style: normal;
+  color: var(--color-acento);
+}
+
+.texto > p:not(:global(.kicker)) {
+  line-height: 1.7;
+  color: var(--color-texto-suave);
+}
+
+.llamada {
+  display: inline-flex;
+  justify-content: space-between;
+  gap: 2.1875rem;
+  margin-top: 1.125rem;
+  padding: var(--espacio-4) 1.4375rem;
+  border-radius: 0;
+  font-size: var(--texto-sm);
+  transition:
+    background var(--duracion-rapida) var(--curva-nexo),
+    transform var(--duracion-rapida) var(--curva-nexo),
+    box-shadow var(--duracion-rapida) var(--curva-nexo);
+}
+
+.llamada > span {
+  display: inline-block;
+  transition: transform var(--duracion-rapida) var(--curva-nexo);
+}
+
+.pie {
+  position: absolute;
+  right: var(--margen-pagina);
+  bottom: 1.5625rem;
+  left: var(--margen-pagina);
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.625rem;
+  letter-spacing: 0.2em;
+}
+
+/* ---------- Cinta bajo la portada ---------- */
+.cinta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--espacio-5) var(--margen-pagina);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.cinta span {
+  font-size: 0.5625rem;
+  letter-spacing: 0.2em;
+  color: var(--color-texto-tenue);
+}
+
+.cinta p {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+}
+
+/* ---------- Misiones ---------- */
+.seccion {
+  max-width: var(--ancho-maximo);
+  margin: auto;
+  padding: 4.25rem var(--margen-pagina) var(--espacio-8);
+}
+
+.titulo {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.titulo h2 {
+  margin: var(--espacio-3) 0;
+}
+
+.titulo > p {
+  margin: 0;
+  font-size: var(--texto-sm);
+  line-height: 1.7;
+  color: var(--color-texto-tenue);
+}
+
+.misiones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espacio-3);
+}
+
+.mision {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.75rem;
+  background: var(--color-superficie);
+  color: var(--color-texto-suave);
+  text-align: left;
+  transition:
+    transform var(--duracion-media) var(--curva-nexo),
+    border-color var(--duracion-rapida),
+    box-shadow var(--duracion-rapida);
+}
+
+.escenario {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.375rem;
+  height: 8.625rem;
+  padding: 0.875rem;
+  background:
+    linear-gradient(0deg, color-mix(in srgb, var(--color-superficie) 13%, transparent), transparent),
+    url(/imagenes/nexo/ciudad-misiones.png) center 55% / cover;
+  transition: filter var(--duracion-media);
+}
+
+/* Cada misión muestra otra parte de la misma ilustración de la ciudad. */
+.escenario2,
+.escenario5 {
+  background-position: left 32%;
+}
+
+.escenario3,
+.escenario6 {
+  background-position: right 22%;
+}
+
+.riesgo {
+  padding: 0.375rem 0.5625rem;
+  border-radius: 0.3125rem;
+  background: color-mix(in srgb, var(--color-fondo-profundo) 92%, transparent);
+  font-size: 0.625rem;
+  color: var(--color-texto);
+}
+
+.resumen {
+  padding: 1.375rem;
+}
+
+.resumen > small {
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  color: var(--color-texto-tenue);
+}
+
+.resumen h3 {
+  margin: var(--espacio-3) 0;
+  font-size: 1.5625rem;
+  letter-spacing: -0.02em;
+  color: var(--color-texto);
+}
+
+.resumen > p {
+  min-height: 2.625rem;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+}
+
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--espacio-3);
+  margin: 1.25rem 0 var(--espacio-4);
+  padding: 1.125rem 0;
+  border-block: 1px solid color-mix(in srgb, var(--color-borde-fuerte) 27%, transparent);
+}
+
+.cifras > span {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-suave);
+}
+
+.cifras b {
+  display: block;
+  margin-bottom: 0.3125rem;
+  font-size: var(--texto-lg);
+  font-weight: 500;
+  color: var(--color-texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.625rem;
+}
+
+.roles > span {
+  margin-right: 0.1875rem;
+  color: var(--color-texto-suave);
+}
+
+.roles strong {
+  padding: 0.375rem var(--espacio-2);
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--color-borde-fuerte) 35%, var(--color-superficie));
+  font-weight: 500;
+  color: var(--color-texto);
+}
+
+.abrir {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-foco);
+}
+
+.abrir > span {
+  display: inline-block;
+  transition: transform var(--duracion-rapida) var(--curva-nexo);
+}
+
+.reglas {
+  margin-top: var(--espacio-6);
+  font-size: var(--texto-sm);
+}
+
+.reglas a {
+  color: var(--color-acento);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Solo con ratón: elevación y flecha que se desplaza. */
+@media (hover: hover) and (pointer: fine) {
+  .mision:hover {
+    border-color: var(--color-texto-tenue);
+    transform: translateY(-5px);
+    box-shadow: var(--sombra-elevada);
+  }
+
+  .mision:hover .escenario {
+    filter: brightness(1.15);
+  }
+
+  .mision:hover .abrir > span,
+  .llamada:hover > span {
+    transform: translate(3px, -3px);
+  }
+
+  .llamada:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 18px color-mix(in srgb, var(--color-acento) 11%, transparent);
+  }
+}
+
+@media (max-width: 1050px) {
+  .cinta span {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .portada {
+    min-height: 35.625rem;
+  }
+
+  .portada > img {
+    object-position: 65% center;
+  }
+
+  .portada::after {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-fondo-profundo) 90%, transparent),
+      color-mix(in srgb, var(--color-fondo-profundo) 25%, transparent)
+    );
+  }
+
+  .pie span:last-child {
+    display: none;
+  }
+
+  .cinta {
+    justify-content: center;
+  }
+
+  .cinta p {
+    font-size: 1.25rem;
+  }
+
+  .seccion {
+    padding-top: 2.5rem;
+  }
+
+  .misiones {
+    grid-template-columns: 1fr;
+  }
+
+  .titulo {
+    align-items: start;
+  }
+
+  .titulo > p {
+    display: none;
+  }
+
+  .escenario {
+    height: 9.375rem;
+  }
+
+  .resumen > p {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mision:hover,
+  .mision:hover .abrir > span,
+  .llamada:hover,
+  .llamada:hover > span {
+    transform: none;
+  }
+}

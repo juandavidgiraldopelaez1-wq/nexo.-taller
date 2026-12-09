@@ -1,0 +1,186 @@
+/* Estilos propios de la tarjeta. Solo tokens: sin colores, px de texto ni espacios a mano. */
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  overflow: hidden;
+  transition:
+    transform var(--duracion-media) var(--curva-nexo),
+    border-color var(--duracion-media) var(--curva-nexo),
+    box-shadow var(--duracion-media) var(--curva-nexo),
+    background var(--duracion-media) var(--curva-nexo);
+}
+
+.tarjeta:hover {
+  border-color: var(--color-borde-fuerte);
+  transform: translateY(-3px);
+  box-shadow: var(--sombra-elevada);
+}
+
+.seleccionada {
+  border-color: var(--color-acento);
+  background: var(--color-superficie-activa);
+}
+
+/* Imagen con el rol arriba y «Ver expediente» abajo, sobre un degradado. */
+.visual {
+  position: relative;
+  display: block;
+  height: 16.25rem;
+  overflow: hidden;
+  background: var(--color-superficie-elevada);
+  color: var(--color-texto);
+}
+
+.visual::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, var(--color-fondo));
+}
+
+.retrato {
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  transition: transform var(--duracion-lenta) var(--curva-nexo);
+}
+
+.tarjeta:hover .retrato {
+  transform: scale(1.045);
+}
+
+.rol {
+  position: absolute;
+  top: var(--espacio-3);
+  left: var(--espacio-3);
+  z-index: 1;
+  padding: var(--espacio-1) var(--espacio-2);
+  border-radius: var(--radio-sm);
+  background: var(--color-fondo-profundo);
+  font-size: var(--texto-xs);
+  color: var(--color-texto-suave);
+}
+
+.estado {
+  position: absolute;
+  bottom: var(--espacio-4);
+  left: var(--espacio-4);
+  z-index: 1;
+  font-size: var(--texto-sm);
+}
+
+.seleccionada .estado {
+  color: var(--color-acento);
+}
+
+.cuerpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--espacio-5);
+}
+
+.identidad {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+}
+
+.poder {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+}
+
+.nombre {
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+  margin: var(--espacio-1) 0 var(--espacio-4);
+}
+
+.precio {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+}
+
+.precio b {
+  font-size: var(--texto-lg);
+  font-weight: 500;
+  color: var(--color-texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.estadisticas {
+  display: grid;
+  gap: var(--espacio-2);
+  margin-bottom: var(--espacio-5);
+}
+
+.estadistica {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+}
+
+.estadistica b {
+  font-weight: 500;
+  color: var(--color-texto);
+}
+
+.barra {
+  display: block;
+  width: 100%;
+  height: 0.3125rem;
+  margin-top: var(--espacio-1);
+  appearance: none;
+  border: 0;
+  border-radius: var(--radio-sm);
+  background: var(--color-borde);
+}
+
+.barra::-webkit-meter-bar {
+  height: 0.3125rem;
+  border: 0;
+  background: var(--color-borde);
+}
+
+.barra::-webkit-meter-optimum-value {
+  border-radius: var(--radio-sm);
+  background: var(--color-texto-tenue);
+}
+
+.barra::-moz-meter-bar {
+  background: var(--color-texto-tenue);
+}
+
+/* El botón usa la clase global .boton-primario; aquí solo se ajusta a la tarjeta. */
+.reclutar {
+  width: 100%;
+  margin-top: auto;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reclutar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta:hover {
+    transform: none;
+  }
+
+  .tarjeta:hover .retrato {
+    transform: none;
+  }
+}

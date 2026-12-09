@@ -5,13 +5,15 @@ import type { Heroe } from "@dominio/tipos";
 import { ESTADISTICAS } from "@dominio/resumir";
 import { useEquipo } from "../context/equipo";
 import { EnlaceHeroe, rutaHeroe } from "./EnlaceHeroe";
+import styles from "./TarjetaHeroe.module.css";
 
 type Props = {
   heroe: Heroe;
 };
 
 // Tarjeta de un héroe del catálogo. Recibe los datos por props (no hace peticiones) y
-// recluta o retira con el EquipoContext. Los estilos llegan en TarjetaHeroe.module.css (paso 36).
+// recluta o retira con el EquipoContext. Paso 36: estilos en TarjetaHeroe.module.css, solo con tokens;
+// dentro de .tema-formacion la tarjeta seleccionada y el botón se vuelven dorados sin otra regla.
 export function TarjetaHeroe({ heroe }: Props) {
   const { ids, despachar } = useEquipo();
   const enEquipo = ids.includes(heroe.id);
@@ -19,11 +21,11 @@ export function TarjetaHeroe({ heroe }: Props) {
   const { arte } = heroe;
 
   return (
-    <article className={enEquipo ? "heroe seleccionado" : "heroe"}>
-      <Link href={rutaHeroe(heroe.id)} className="visual-heroe" aria-label={`Ver expediente de ${heroe.nombre}`}>
+    <article className={`${styles.tarjeta} ${enEquipo ? styles.seleccionada : ""}`}>
+      <Link href={rutaHeroe(heroe.id)} className={styles.visual} aria-label={`Ver expediente de ${heroe.nombre}`}>
         {arte && (
           <div
-            className="retrato"
+            className={styles.retrato}
             role="img"
             aria-label={heroe.nombre}
             style={{
@@ -33,33 +35,41 @@ export function TarjetaHeroe({ heroe }: Props) {
             }}
           />
         )}
-        <span className="rol-badge">{heroe.rol}</span>
-        <span className="estado-agente">Ver expediente ↗</span>
+        <span className={styles.rol}>{heroe.rol}</span>
+        <span className={styles.estado}>Ver expediente ↗</span>
       </Link>
-      <div className="heroe-info">
-        <div className="identidad">
+      <div className={styles.cuerpo}>
+        <div className={styles.identidad}>
           <div>
-            {heroe.poder && <small>{heroe.poder}</small>}
-            <EnlaceHeroe heroe={heroe} />
+            {heroe.poder && <small className={styles.poder}>{heroe.poder}</small>}
+            <h3 className={styles.nombre}>
+              <EnlaceHeroe heroe={heroe} />
+            </h3>
           </div>
-          <span className="precio">
+          <span className={styles.precio}>
             <b>{heroe.coste}</b>créditos
           </span>
         </div>
-        <div className="estadisticas">
+        <div className={styles.estadisticas}>
           {ESTADISTICAS.map(({ clave, etiqueta }) => (
             <div key={clave}>
-              <span>
+              <span className={styles.estadistica}>
                 {etiqueta}
                 <b>{heroe[clave]}</b>
               </span>
-              <meter min={0} max={100} value={heroe[clave]} aria-label={`${etiqueta} de ${heroe.nombre}`} />
+              <meter
+                className={styles.barra}
+                min={0}
+                max={100}
+                value={heroe[clave]}
+                aria-label={`${etiqueta} de ${heroe.nombre}`}
+              />
             </div>
           ))}
         </div>
         <button
           type="button"
-          className="agregar"
+          className={`boton-primario ${styles.reclutar}`}
           aria-pressed={enEquipo}
           disabled={completo && !enEquipo}
           onClick={() => despachar(enEquipo ? { tipo: "retirar", id: heroe.id } : { tipo: "añadir", id: heroe.id })}

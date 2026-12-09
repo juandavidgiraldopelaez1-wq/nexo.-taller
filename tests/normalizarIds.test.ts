@@ -8,7 +8,7 @@ const entrada = Object.freeze([2, "2", 0, -3, 1.5, true, NaN, 2, 9]);
 describe("normalizarIds (paso 26)", () => {
   it("conserva solo enteros positivos, sin duplicados y en orden", () => {
     expect(normalizarIds(entrada)).toEqual([2, 9]);
-    expect(normalizarIds([7, 3, 7, 4])).toEqual([7, 3, 7, 4]);
+    expect(normalizarIds([7, 3, 7, 4])).toEqual([7, 3, 4]);
   });
 
   it("devuelve [] si la entrada no es un array", () => {

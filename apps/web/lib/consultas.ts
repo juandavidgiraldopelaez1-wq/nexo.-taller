@@ -87,10 +87,11 @@ function esAsignacionGraphql(valor: unknown): valor is AsignacionGraphql {
   );
 }
 
-// Consulta pública: nombre, lugar y héroes del catálogo con los roles que pide la misión
-// (son candidatos, no héroes asignados).
-export async function consultarMision(id: number): Promise<MisionDetalle> {
-  const datos = await pedirGraphql(CONSULTA_MISION, { id });
+// Consulta: nombre, lugar y héroes del catálogo con los roles que pide la misión
+// (son candidatos, no héroes asignados). Sin token solo responde las misiones comunes;
+// con el token también las que publicó la cuenta (si no, una misión propia daría 404).
+export async function consultarMision(id: number, token?: string): Promise<MisionDetalle> {
+  const datos = await pedirGraphql(CONSULTA_MISION, { id }, token);
   if (!esMisionDetalle(datos.mision)) throw new ErrorFormato();
   return datos.mision;
 }
